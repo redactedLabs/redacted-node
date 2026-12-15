@@ -83,6 +83,21 @@ function sourceIdentity(source, files) {
   return { sourceCommit: recorded, modifiedFiles: [] };
 }
 
+// Staged as root, the release is root's and writable by no other account, however the package was unpacked: Node's copyFileSync
+// keeps the source file's owner, so a package unpacked by the operator's own account (the guide's `tar -xzf`) gave a release of
+// that account's files, which hops-install-linux.sh then refused (2026-12-15).
+function ownedByRoot(directory) {
+  if (typeof process.getuid !== 'function' || process.getuid() !== 0) return;
+  const settle = (entry) => {
+    const stat = fs.lstatSync(entry);
+    assert(stat.isFile() || stat.isDirectory(), `Release: ${entry} is neither a file nor a directory`);
+    fs.chownSync(entry, 0, 0);
+    fs.chmodSync(entry, stat.mode & 0o755);
+    if (stat.isDirectory()) for (const name of fs.readdirSync(entry)) settle(path.join(entry, name));
+  };
+  settle(directory);
+}
+
 // `source`: a git checkout of this repository or make-dist.sh's unpacked package. `output`: a new directory.
 function stageHopsRelease(source, output) {
   source = fs.realpathSync(source);
@@ -101,6 +116,7 @@ function stageHopsRelease(source, output) {
   }
   for (const file of hopsRuntimeFiles) fs.copyFileSync(path.join(__dirname, file), path.join(output, file), fs.constants.COPYFILE_EXCL);
   for (const file of executables) fs.chmodSync(path.join(output, file), 0o755);
+  ownedByRoot(output);
   const all = [...files.map((file) => `source/${file}`), ...hopsRuntimeFiles];
   const manifest = {
     edition: 'hops-strict', sourceCommit, modifiedFiles, node: pinned('node_version'), npm: pinned('npm_version'),

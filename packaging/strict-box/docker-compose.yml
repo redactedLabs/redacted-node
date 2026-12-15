@@ -27,10 +27,11 @@ services:
       THOR_AUTO_STATE_SYNC_ENABLED: "true"
       THOR_AUTO_STATE_SYNC_BLOCK_BUFFER: "5000"
       # The servers the state sync's light client checks a snapshot against (the first is the primary, the rest witnesses). THORNode's
-      # default lists one gateway twice: on 2026-11-10 one timeout left it no witness and it refused every snapshot. A second
-      # provider keeps one timeout from stopping it: the public read-only RPC of the Redacted network (blocks of about 9 days), or
-      # BOX_STATE_SYNC_RPC_SERVERS (comma separated) for others.
-      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.redacted.money}
+      # default lists one gateway twice: on 2026-11-10 one timeout left it no witness and it refused every snapshot. Other providers
+      # keep one timeout from stopping it. Each must answer CometBFT's JSON-RPC over POST (the light client's commit and validators
+      # requests), which a read-only proxy that passes GET paths only does not (2026-12-15: every snapshot refused, "no witnesses
+      # connected"). BOX_STATE_SYNC_RPC_SERVERS (comma separated) names others.
+      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.rujira.network,https://thorchain.ibs.team/rpc}
       # This node serves no state sync snapshots of its own.
       THOR_COSMOS_STATE_SYNC_SNAPSHOT_INTERVAL: "0"
       THOR_TENDERMINT_LOG_LEVEL: info

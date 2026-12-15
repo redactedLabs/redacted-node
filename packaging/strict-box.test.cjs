@@ -82,12 +82,12 @@ test('compose: THORNode and Caddy, pinned as the K box pins them, THORNode on th
   assert.deepEqual(next.profiles, ['resync']);
   assert.equal(next.image, thornode.image);
   assert.deepEqual(next.command, thornode.command);
-  // The same settings, but for the light client's RPC servers: a fresh box checks against the gateway and the Redacted network's public RPC,
+  // The same settings, but for the light client's RPC servers: a fresh box checks against the gateway and two other providers that answer JSON-RPC over POST,
   // the rolling resync against this box's running THORNode first (2026-11-11: one gateway listed twice refused every snapshot after one timeout).
   const { THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: firstServers, ...firstRest } = thornode.environment;
   const { THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: nextServers, ...nextRest } = next.environment;
   assert.deepEqual(nextRest, firstRest);
-  assert.equal(firstServers, '${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.redacted.money}');
+  assert.equal(firstServers, '${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.rujira.network,https://thorchain.ibs.team/rpc}');
   assert.equal(nextServers, '${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc}');
   assert.deepEqual(next.ports, ['127.0.0.1:27247:27147']);
   assert(next.volumes.includes('${BOX_DATA:?set BOX_DATA in .env}/thornode-next:/root/.thornode') && next.volumes.includes('./thornode-start.sh:/box/thornode-start.sh:ro'));
