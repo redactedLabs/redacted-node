@@ -32,7 +32,16 @@ sudo ./packaging/strict-box/install.sh
 sudo ./packaging/strict-box/install.sh verifier /path/to/hops-verify2
 ```
 
-THORNode now syncs, about 11 hours on the measured server. It is done when `status` shows `catching up: false`.
+THORNode now state-syncs, about 11 hours on the measured server. Start it from the newest published snapshot instead, which
+is faster and works when the state sync finds no peer (`Discovering snapshots` for an hour). It downloads the archive (about
+45 GB), checks its size and SHA-256 and restores it, and THORNode then catches up the blocks since the snapshot.
+
+```sh
+sudo ./packaging/strict-box/install.sh snapshot --check   # the archive it would take, and whether there is room; changes nothing
+sudo ./packaging/strict-box/install.sh snapshot
+```
+
+It is done when `status` shows `catching up: false`.
 
 ```sh
 sudo ./packaging/strict-box/install.sh status

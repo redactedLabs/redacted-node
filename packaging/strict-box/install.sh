@@ -21,6 +21,8 @@
 #                                                          as the node's user with its settings, beside the running node
 #   sudo ./packaging/strict-box/install.sh resync --rolling  a new state sync beside the running THORNode, then the switch (keeps the index)
 #   sudo ./packaging/strict-box/install.sh resync          THORNode's data wiped and a new state sync (asks first; the index starts over)
+#   sudo ./packaging/strict-box/install.sh snapshot [--check] THORNode from the newest published snapshot instead of a state sync
+#                                                          (download, size and SHA-256 checked, then the restore; asks first)
 #   sudo ./packaging/strict-box/install.sh uninstall [--purge]
 #
 # The answers can be given as variables instead (docs/OPERATOR-GUIDE-STRICT.md lists them); under sudo they go after it:
@@ -78,6 +80,8 @@ WINDOW_BLOCKS=129600
 DEFAULT_RESYNC_DAYS=14
 # POST-REVIEW2-FIX node: the unit `install.sh resync --rolling` runs the resync as (systemd-run).
 RESYNC_NOW_UNIT=redacted-hops-resync-now
+# The unit `install.sh snapshot` runs snapshot.sh as (systemd-run).
+SNAPSHOT_UNIT=redacted-hops-snapshot
 DEFAULT_RESYNC_FREE_GIB=150
 DEFAULT_RESYNC_RAM_GIB=16
 DEFAULT_RESYNC_PEAK_GIB=136
@@ -489,7 +493,7 @@ install_packages() {
   apt_get update -qq
   if needs_docker; then
     say "installing packages (Docker, jq, acl and the tools the scripts use)"
-    apt_get install -y -qq ca-certificates curl jq acl openssl xz-utils docker.io docker-compose-v2
+    apt_get install -y -qq ca-certificates curl jq acl openssl xz-utils pigz docker.io docker-compose-v2
     systemctl enable --now docker
     say "installed: $(docker --version 2> /dev/null || echo 'docker (no version)'), $(docker compose version 2> /dev/null || echo 'compose (no version)')"
     docker info > /dev/null 2>&1 || die "Docker does not answer (docker info fails); BOX_SKIP_PACKAGES=1 uses a Docker you installed yourself"
@@ -569,6 +573,7 @@ copy_files() {
   place 0755 "${box_dir}/disk-guard.sh" "${BOX_HOME}/disk-guard.sh"
   # The rolling resync is this box's own THORNode's: an external one is its operator's to resync (rolling-resync.sh refuses it).
   if box_thornode; then place 0755 "${box_dir}/rolling-resync.sh" "${BOX_HOME}/rolling-resync.sh"; fi
+  if box_thornode; then place 0755 "${box_dir}/snapshot.sh" "${BOX_HOME}/snapshot.sh"; fi
   place 0644 "${package_dir}/packaging/redacted-hops.service" "${UNIT_DIR}/redacted-hops.service"
   place 0644 "${package_dir}/packaging/redacted-hops.socket" "${UNIT_DIR}/redacted-hops.socket"
   place 0644 "${box_dir}/redacted-hops-diskguard.service" "${UNIT_DIR}/redacted-hops-diskguard.service"
@@ -727,7 +732,9 @@ print_next_steps() {
   local open thornode_step nginx_step=""
   open="$(open_placeholders)"
   if box_thornode; then
-    thornode_step="THORNode syncs (its own state sync, about 11 hours on the measured server). Watch it:   sudo ${box_dir}/install.sh status"
+    thornode_step="THORNode syncs (its own state sync, about 11 hours on the measured server). Faster, and the way when the state sync
+     finds no peer: THORNode from the daily snapshot:                                         sudo ${box_dir}/install.sh snapshot
+     Watch it:   sudo ${box_dir}/install.sh status"
   else
     thornode_step="Your THORNode ($(setting BOX_THORNODE_RPC "${DEFAULT_THORNODE_RPC}")) must be in sync, keep its transaction index and take requests of ${RPC_MIN_BODY_BYTES} bytes (max_body_bytes):   sudo ${box_dir}/install.sh status"
   fi
@@ -1105,6 +1112,31 @@ cmd_resync() {
   say "THORNode state-syncs again (hours): install.sh status"
 }
 
+# THORNode from the newest published snapshot (snapshot.sh says how): for a first state sync that finds no peer with a snapshot, or a
+# THORNode whose data is lost. --check says which archive it would take and whether there is room, and changes nothing.
+cmd_snapshot() {
+  [ "$(probe_uid)" = 0 ] || die "run as root"
+  box_thornode || die "THORNode is external (BOX_THORNODE=external): this box holds no data of it to replace; restore it the way its operator does"
+  local data
+  data="$(env_value BOX_DATA)"
+  valid_path "${data}" && [ -d "${data}/thornode" ] || die "no THORNode data directory is recorded in ${BOX_HOME}/.env"
+  [ -x "${BOX_HOME}/snapshot.sh" ] || die "no snapshot.sh in ${BOX_HOME}: run install.sh upgrade (from this package) first"
+  case "${1:-}" in
+    --check) BOX_HOME="${BOX_HOME}" "${BOX_HOME}/snapshot.sh" --check; return $? ;;
+    '') ;;
+    *) die "unknown option $1 (--check)" ;;
+  esac
+  confirm "Replace THORNode's data in ${data}/thornode with the newest published snapshot? THORNode stops for the unpacking (minutes) and then follows the chain from the snapshot's block; its history is the snapshot's blocks. The own-funds index continues every Spending account whose checkpoint is inside them. Go on?"
+  systemd-run --unit="${SNAPSHOT_UNIT}" --description='Redacted Strict box: THORNode from a published snapshot (install.sh snapshot)' --collect \
+    --property=After=docker.service --property=Wants=docker.service \
+    --property=TimeoutStartSec=24h --property=TimeoutStopSec=30min --property=KillMode=mixed --property=UMask=0022 \
+    --setenv=BOX_HOME="${BOX_HOME}" "${BOX_HOME}/snapshot.sh" \
+    || die "the restore could not be started as ${SNAPSHOT_UNIT} (one may run already: systemctl status ${SNAPSHOT_UNIT}); nothing was changed"
+  say "the restore runs as ${SNAPSHOT_UNIT} (the download takes a while; closing this terminal does not stop it): journalctl -u ${SNAPSHOT_UNIT} -f follows it"
+  if [ -t 1 ]; then exec journalctl --unit="${SNAPSHOT_UNIT}" --follow --output=cat; fi
+  return 0
+}
+
 # The own-funds index: what the node reports of it; --rebuild starts it over (the node then reads every account again whose creation
 # its THORNode still holds; the accounts whose creation it does not hold go to other nodes until then).
 cmd_index() {
@@ -1159,7 +1191,7 @@ cmd_uninstall() {
   confirm "Stop and remove ${stack} from this server${purge:+, and delete ${data:-the data} and ${BOX_HOME}}?$(box_thornode || echo " (the external THORNode and nginx stay as they are)")"
   systemctl disable --now redacted-hops.service redacted-hops.socket redacted-hops-diskguard.timer redacted-hops-resync.timer 2> /dev/null || true
   # POST-REVIEW2-FIX node: a rolling resync still running (the timer's or install.sh resync --rolling's) stops first, removing its second THORNode.
-  systemctl stop redacted-hops-resync.service "${RESYNC_NOW_UNIT}.service" 2> /dev/null || true
+  systemctl stop redacted-hops-resync.service "${RESYNC_NOW_UNIT}.service" "${SNAPSHOT_UNIT}.service" 2> /dev/null || true
   rm -f "${UNIT_DIR}/redacted-hops.service" "${UNIT_DIR}/redacted-hops.socket" "${UNIT_DIR}/redacted-hops-diskguard.service" "${UNIT_DIR}/redacted-hops-diskguard.timer" \
     "${UNIT_DIR}/redacted-hops-resync.service" "${UNIT_DIR}/redacted-hops-resync.timer"
   rm -rf "${UNIT_DIR}/redacted-hops.service.d"
@@ -1189,10 +1221,11 @@ main() {
     upgrade) cmd_upgrade ;;
     rollback) cmd_rollback ;;
     resync) cmd_resync "${2:-}" ;;
+    snapshot) cmd_snapshot "${2:-}" ;;
     index) cmd_index "${2:-}" ;;
     reindex-account) shift; cmd_reindex_account "$@" ;;
     uninstall) cmd_uninstall "${2:-}" ;;
-    *) die "unknown command ${command} (install, check, status, health, keys, attest-key FILE, verifier FILE, link [--dry-run], payout, start, upgrade, rollback, index [--rebuild], reindex-account, resync [--rolling], uninstall [--purge])" ;;
+    *) die "unknown command ${command} (install, check, status, health, keys, attest-key FILE, verifier FILE, link [--dry-run], payout, start, upgrade, rollback, index [--rebuild], reindex-account, resync [--rolling], snapshot [--check], uninstall [--purge])" ;;
   esac
 }
 

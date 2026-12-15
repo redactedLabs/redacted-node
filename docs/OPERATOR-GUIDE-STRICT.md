@@ -9,7 +9,7 @@ registration, daily operation, rotation, upgrades, incidents and leaving. What t
 
 | Part | Where | What |
 | --- | --- | --- |
-| THORNode | Docker (`redacted-strict-thornode-1`) | A full node that is no validator, started by THORNode's own state sync, RPC and API on `127.0.0.1` only |
+| THORNode | Docker (`redacted-strict-thornode-1`) | A full node that is no validator, started by THORNode's own state sync or from a published snapshot (`install.sh snapshot`), RPC and API on `127.0.0.1` only |
 | Caddy | Docker, host network | TLS for your domain (certificates automatic), the one public route `/private-api/hops/v1/`, no logs |
 | The node | systemd `redacted-hops.service` + `.socket` | The Strict node, serving only on `/run/redacted-node/api.sock`; its keys as service credentials |
 | Disk guard | systemd `redacted-hops-diskguard.timer` | Every 5 minutes: alerts, degrades, stops THORNode cleanly before the disk fills |
@@ -90,6 +90,8 @@ It can be run again: what is done stays done; your edits of `hops.env` and of th
 | `BOX_HISTORY` | `window` | `window` keeps 129,600 blocks (9 days: the watch duty's need and a day; the own-funds index carries what is older); `since-start` keeps every block since the state sync (see "Disk and pruning") |
 | `BOX_RESYNC_DAYS`, `BOX_RESYNC_FREE_GIB`, `BOX_RESYNC_RAM_GIB`, `BOX_RESYNC_PEAK_GIB` | 14, 150, 16, 136 | The rolling resync: due this many days after the current data was synced (0: never by the timer, whose nightly run then only removes a second THORNode a resync left over). It runs only with room on the data disk for a second THORNode's peak (`BOX_RESYNC_PEAK_GIB`) above the disk guard's critical line (`BOX_DISK_CRITICAL_GIB`), never with less than `BOX_RESYNC_FREE_GIB` free, and with `BOX_RESYNC_RAM_GIB` of memory available. All four are written to `.env` |
 | `BOX_INDEX_EVENTS` | `minimal` | THORNode indexes only what the node searches; `all` indexes everything |
+| `BOX_SNAPSHOT_SOURCES` | the first node's manifest, Liquify's list | Where `install.sh snapshot` looks for archives (https URLs, blank- or comma-separated): a manifest `redacted-thornode-snapshot/1` or Liquify's snapshot API; the highest block wins |
+| `BOX_SNAPSHOT_MAX_AGE_HOURS` | 72 | `install.sh snapshot` refuses an archive older than this |
 | `BOX_STATE_KEEP_RECENT` | 14400 | Heights of application state THORNode keeps (at least 1,200) |
 | `BOX_INDEPENDENT_VERIFIER` | `/opt/redacted-hops/bin/hops-verify` | Where WP-B's independent verifier `hops-verify2` goes (`install.sh verifier FILE` puts it there) |
 | `BOX_AGGREGATOR`, `BOX_AGGREGATOR_SET_DIGEST` | none | The aggregate role (section 8) |
@@ -102,6 +104,30 @@ It can be run again: what is done stays done; your edits of `hops.env` and of th
 
 THORNode now state-syncs: about 11 hours on the measured server, then it catches up. Watch it with
 `sudo ./packaging/strict-box/install.sh status` (`catching up: false` when done).
+
+**THORNode from a snapshot.** Faster than the state sync, and the way when it finds no peer (`Discovering snapshots` for an
+hour, height 0: section 10):
+
+```sh
+sudo ./packaging/strict-box/install.sh snapshot --check   # the archive it would take, and whether there is room; changes nothing
+sudo ./packaging/strict-box/install.sh snapshot           # asks first
+```
+
+It reads the sources of `BOX_SNAPSHOT_SOURCES`: the daily archive of the network's first node
+(`https://node.redacted.money/snapshots/latest.json`, made at 00:00 UTC, with the blocks of its window;
+`https://node.redacted.money/current-snapshot` is its newest archive for a download by hand) and Liquify's
+mainnet-pruned list. It takes the archive with the highest block, downloads it into `BOX_DATA/snapshot` (about 45 GB; a
+download that stopped continues), checks its size and SHA-256, stops THORNode, unpacks the archive as an account without
+privileges and takes only its `data`: never its config (the box keeps its own node key and genesis), its validator state, its
+consensus WAL or its compiled wasm cache. THORNode then starts from the archive's block and catches up the blocks since (a
+day's blocks take a few hours). An unpacking that fails puts the old data back. The disk guard measures its growth anew from
+the restore (the restore's step is no growth). On the first node's server (16 cores, NVMe) the whole restore took 37 minutes:
+28 for the 42.4 GiB download at its rate limit, 1 for the SHA-256, 8 for the unpacking, THORNode stopped for those 8. It runs as its own unit
+`redacted-hops-snapshot` (closing the terminal does not stop it; `journalctl -u redacted-hops-snapshot -f` follows it), never
+beside a rolling resync, and needs room for the archive, three times its size for the unpacking and the disk guard's critical
+line. The chain checks the state THORNode starts from: the next block's header carries the app hash the validators signed, and
+a state that differs halts THORNode at that block. The archive's publisher is trusted for the blocks and the transaction
+index before its height, as the state sync's RPC servers are trusted for its trust height.
 
 **An existing THORNode or nginx.** A host that runs a THORNode already gets no second one, and a host that runs nginx gets no
 Caddy; everything else of the box (the node's release, units, keys, settings, the disk guard) is the same:
@@ -314,6 +340,7 @@ curl -s https://RPC/status | jq -r .result.sync_info.latest_block_height        
 | `sudo ./packaging/strict-box/install.sh payout` | Your `op_nonce`, read first, and your payout, read after it (section 4). The node's log says so once when none is set, and with `ALERT` when it changes |
 | `sudo ./packaging/strict-box/install.sh index` | The own-funds index: accounts known, indexed, pending, failing, unindexable, the oldest and newest checkpoint, where THORNode's history starts (`--rebuild` starts it over) |
 | `sudo ./packaging/strict-box/install.sh resync --rolling` | A rolling resync now (room permitting), as the timer would run one: as its own unit `redacted-hops-resync-now`, whose log follows in the terminal (closing the terminal or Ctrl-C ends only the following; `journalctl -u redacted-hops-resync-now -f` shows it again; `systemctl stop redacted-hops-resync-now` stops the resync and removes its second THORNode). `sudo /opt/redacted-hops/rolling-resync.sh --check` says whether one is due and possible |
+| `sudo ./packaging/strict-box/install.sh snapshot [--check]` | THORNode from the newest published snapshot (section 3); `--check` names the archive and the room it needs and changes nothing |
 | `journalctl -u redacted-hops` | The node's fixed status lines (never a request, a client address or a key); `ALERT` lines for verifier disagreements |
 | `journalctl -t redacted-hops-disk` | The disk guard's alerts |
 | `docker compose --project-directory /opt/redacted-hops logs thornode` | THORNode |
@@ -680,7 +707,7 @@ A new deployment (another proxy address) is a new registration: its launch value
 | The operator account's key may be stolen | With a payout set the thief gets neither your rewards nor your bond: claim the rewards from any other account, and leave if you must. `unbond` and `claim` are still sent from the operator's address, so a thief who keeps it empty can only contend for their fee. Without a payout, set one now: until then the bond would go to the chain address the thief sweeps |
 | The box may be compromised | Rotate the attestation key and the relayer account at once (section 7); stop the node (`systemctl stop redacted-hops`) until it is clean |
 | Disk `low`/`critical`/`stopped` | Section 5 |
-| A first state sync logs `Discovering snapshots` for an hour, height 0 | No peer offers a recent snapshot. THORNode's own snapshot peer (`thor-statesync-1.liquify.com:17146`, its `auto_state_sync.peers`) usually serves it; the node waits and retries by itself. Once that peer serves again and the log still shows no `Discovered new snapshot` near the tip, start over with `install.sh resync`. A restart before the first state sync finished (a reboot, an upgrade, the installer run again) starts it over by itself: the box marks a first sync until THORNode holds a block |
+| A first state sync logs `Discovering snapshots` for an hour, height 0 | No peer offers a recent snapshot. THORNode's own snapshot peer (`thor-statesync-1.liquify.com:17146`, its `auto_state_sync.peers`) usually serves it; the node waits and retries by itself. `install.sh snapshot` starts THORNode from a published archive instead (section 3). A restart before the first state sync finished (a reboot, an upgrade, the installer run again) starts it over by itself: the box marks a first sync until THORNode holds a block |
 | A first state sync logs `no witnesses connected` and `Snapshot rejected` | One of `BOX_STATE_SYNC_RPC_SERVERS` does not answer CometBFT's JSON-RPC over POST. Name servers that do in `BOX_STATE_SYNC_RPC_SERVERS` in `.env` (the default's three do; the installer keeps the setting), then `install.sh resync` |
 | THORNode stuck (`chain: stalled`, `catching up` for long) | `docker compose ... logs thornode`; a version height passed (section 9); a broken state: `install.sh resync --rolling` where the server has the room (the own-funds index continues), else `install.sh resync` (the index then covers only the accounts the new history reaches: section 6) |
 | The node down | Clients go to other nodes; nothing of users' funds depends on one node. `journalctl -u redacted-hops` names why it stopped |
@@ -746,6 +773,9 @@ Destroy the offline operator key and its backups only after the claim landed.
   its own THORNode (`BOX_THORNODE=box`) from a mainnet state sync with the box's pruning and window of blocks (on 3.22.0 since
   11.12.2026), and since November the node itself, active on mainnet, on its socket with systemd's credentials, with the Linux
   `hops-verify2`, behind that host's nginx (`BOX_TLS=nginx`). What its THORNode's application state did there is in section 6.
+- `install.sh snapshot` ran on mainnet on 15.12.2026 (Ubuntu 24.04, 16 cores, NVMe RAID 1) from the first node's own archive
+  (block 29,110,869, 42.4 GiB): THORNode started from that block with the box's config and validator state and caught up the
+  blocks since. Liquify's path (a signed URL per try) ran against stand-ins only.
 - Not run on a real server yet: Caddy's certificate (`BOX_TLS=caddy`, the default), and a rolling resync to its own switch. On
   that server (a 387 GB disk) the resync did not finish by itself: one run stopped in a crash loop, one gave up after 24 hours,
   and one slowed the running THORNode with its disk use until it fell behind; the switch was made by hand (01.12.2026). The

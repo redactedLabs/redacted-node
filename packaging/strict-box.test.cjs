@@ -36,8 +36,8 @@ test('strict box: its files, the scripts parse and are executable, no file a pac
   const names = fs.readdirSync(box).filter((name) => name !== 'test').sort();
   assert.deepEqual(names, ['Caddyfile', 'README.md', 'disk-guard.sh', 'docker-compose.yml', 'hops.env.template', 'install.sh', 'nginx-hops.conf',
     'redacted-hops-diskguard.service', 'redacted-hops-diskguard.timer', 'redacted-hops-resync.service', 'redacted-hops-resync.timer', 'rolling-resync.sh',
-    'thornode-start.sh']);
-  const scripts = ['install.sh', 'disk-guard.sh', 'rolling-resync.sh', 'thornode-start.sh', ...fs.readdirSync(path.join(box, 'test')).map((name) => `test/${name}`)];
+    'snapshot.sh', 'thornode-start.sh']);
+  const scripts = ['install.sh', 'disk-guard.sh', 'rolling-resync.sh', 'snapshot.sh', 'thornode-start.sh', ...fs.readdirSync(path.join(box, 'test')).map((name) => `test/${name}`)];
   for (const script of scripts) {
     assert.equal(spawnSync('bash', ['-n', path.join(box, script)]).status, 0, script);
     assert(read(script).startsWith('#!/usr/bin/env bash\n'), script);
@@ -911,6 +911,211 @@ test('resync and uninstall ask first, and without a terminal need BOX_YES=1; key
   assert.match(removed.stdout, /systemctl stop redacted-hops-resync\.service redacted-hops-resync-now\.service/);
   assert.match(removed.stdout, /compose --profile resync down/);
   assert(fs.existsSync(path.join(dir, 'etc', 'relayer.key')) && fs.existsSync(data), 'keys and data stay without --purge');
+}));
+
+// --- THORNode from a published snapshot ---------------------------------------------------------------------------------------------------------
+
+const OWN_MANIFEST = 'https://snapshots.example.org/thornode/latest.json';
+const LIQUIFY_LIST = 'https://snapshot-api.liquify.com/files/by-network/thorchain?type=mainnet-pruned';
+const LIQUIFY_ID = '5b346bde-7a1b-5c92-bedb-72036b67bd03';
+const epoch = (iso) => Date.parse(iso) / 1000;
+
+// A box with THORNode's data (an unfinished first state sync: its mark beside the data), an archive of another THORNode's data
+// (its own config and validator state inside, which must never be taken), and stand-ins for the network, the disk and Docker.
+const snapshotBox = (dir, options = {}) => {
+  const data = path.join(dir, 'data');
+  const home = path.join(data, 'thornode');
+  fs.mkdirSync(path.join(home, 'config'), { recursive: true });
+  fs.mkdirSync(path.join(home, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(home, 'config', 'genesis.json'), '{"chain_id":"thorchain-1"}');
+  fs.writeFileSync(path.join(home, 'config', 'node_key.json'), 'this box\'s node key');
+  fs.writeFileSync(path.join(home, 'data', 'state.db'), 'old');
+  fs.writeFileSync(path.join(home, 'data', 'priv_validator_state.json'), '{"height":"29000000"}');
+  fs.writeFileSync(path.join(home, '.box-first-sync'), '');
+  const source = path.join(dir, 'source');
+  fs.mkdirSync(path.join(source, 'data', 'application.db'), { recursive: true });
+  fs.mkdirSync(path.join(source, 'config'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'data', 'state.db'), 'new');
+  fs.writeFileSync(path.join(source, 'data', 'application.db', '000001.ldb'), 'table');
+  fs.writeFileSync(path.join(source, 'data', 'priv_validator_state.json'), '{"height":"1"}');
+  fs.writeFileSync(path.join(source, 'config', 'node_key.json'), 'the publisher\'s node key');
+  const archive = path.join(dir, 'archive.tar.gz');
+  execFileSync('tar', ['-czf', archive, '-C', source, 'data', 'config']);
+  const bytes = fs.readFileSync(archive);
+  const sha = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const manifest = { format: 'redacted-thornode-snapshot/1', chain_id: 'thorchain-1', block_height: options.ownHeight ?? 29110000,
+    created_at: '2026-12-16T00:05:00Z', file: '29110000_thorchain-1.tar.gz', size_bytes: bytes.length, sha256: options.ownSha ?? sha };
+  const liquify = { count: 1, files: [{ block_height: 29101740, created_at: '2026-12-15T09:07:00+00:00', display_name: '29101740_thorchain-1_pruned.tar.gz',
+    id: LIQUIFY_ID, sha256: sha, size_bytes: bytes.length, type: 'mainnet-pruned' }, { block_height: 29999999, created_at: '2026-12-15T09:07:00+00:00',
+    display_name: 'archive.tar.gz', id: LIQUIFY_ID, sha256: sha, size_bytes: bytes.length, type: 'mainnet-archive' }] };
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(dir, 'liquify.json'), JSON.stringify(liquify));
+  fs.writeFileSync(path.join(dir, '.env'), `BOX_DATA=${data}\nBOX_SNAPSHOT_SOURCES=${options.sources ?? `${OWN_MANIFEST} ${LIQUIFY_LIST}`}\n${options.env ?? ''}`);
+  const calls = path.join(dir, 'calls');
+  const run = (args = '', more = '') => {
+    fs.rmSync(calls, { force: true });
+    const result = bash(`source ${q(path.join(box, 'snapshot.sh'))}; ${unprivileged}
+      BOX_HOME=${q(dir)}; RESYNC_LOCK=${q(path.join(dir, 'lock'))}; PROC_DIR=${q(path.join(dir, 'proc'))}; GUARD_STATE=${q(path.join(dir, 'guard'))}
+      probe_uid() { echo 0; }; probe_now() { echo ${options.now ?? epoch('2026-12-16T06:00:00Z')}; }; probe_free_bytes() { echo ${options.free ?? 1e12}; }
+      fetch() { case "$1" in ${q(OWN_MANIFEST)}) ${options.ownDown ? 'return 22' : `cat ${q(path.join(dir, 'manifest.json'))}`} ;; ${q(LIQUIFY_LIST)}) cat ${q(path.join(dir, 'liquify.json'))} ;; *) return 22 ;; esac; }
+      fetch_post() { echo "post $1" >> ${q(calls)}; echo '{"urls":{"DE":"https://dl.example.org/signed/1"}}'; }
+      download() { echo "download $1" >> ${q(calls)}; cp ${q(archive)} "$2"; }
+      unpack() { echo unpack >> ${q(calls)}; ${options.unpackFails ? 'return 2' : 'tar -xzf "$1" -C "$2"'}; }
+      can_unpack_into() { ${options.unreachable ? 'return 1' : 'return 0'}; }; own_unpacked() { echo own >> ${q(calls)}; }
+      stop_thornode() { echo stop >> ${q(calls)}; }; start_thornode() { echo start >> ${q(calls)}; }; pause() { :; }
+      ${more}
+      ( main ${args} ); echo "rc=$?"`);
+    const lines = fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n') : [];
+    return { ...result, calls: lines };
+  };
+  const untouched = () => {
+    assert.equal(fs.readFileSync(path.join(home, 'data', 'state.db'), 'utf8'), 'old');
+    assert(fs.existsSync(path.join(home, '.box-first-sync')));
+  };
+  return { data, home, run, untouched, size: bytes.length };
+};
+
+test('snapshot: the archive with the highest block over the sources, Liquify\'s pruned list read too; --check says it and changes nothing', needsJq, () => scratch((dir) => {
+  const { run, untouched } = snapshotBox(dir);
+  const check = run('--check');
+  assert.match(check.stdout, /rc=0/, check.stderr);
+  assert.match(check.stdout, /the archive: block 29110000, 5 hours old, .* \(29110000_thorchain-1\.tar\.gz, https:\/\/snapshots\.example\.org\/thornode\/\)/);
+  assert.match(check.stdout, /room: .* free, .* needed; install\.sh snapshot takes it/);
+  assert.deepEqual(check.calls, [], 'nothing downloaded, nothing stopped');
+  untouched();
+  assert(!fs.existsSync(path.join(dir, 'lock')), '--check takes no lock');
+  // A lower block on the own manifest: Liquify's (its mainnet-pruned archive only, not a higher archive of another type).
+  const lower = snapshotBox(path.join(dir, 'lower'), { ownHeight: 29000000 });
+  fs.mkdirSync(path.join(dir, 'lower'), { recursive: true });
+  assert.match(lower.run('--check').stdout, /the archive: block 29101740, 20 hours old, .*\(29101740_thorchain-1_pruned\.tar\.gz, Liquify\)/);
+}));
+
+test('snapshot: the restore takes the archive\'s data only, keeps this box\'s config and validator state, and removes the first sync\'s mark', needsJq, () => scratch((dir) => {
+  const { home, data, run } = snapshotBox(dir, { ownDown: true });
+  fs.mkdirSync(path.join(dir, 'guard'));
+  fs.writeFileSync(path.join(dir, 'guard', 'samples'), '1797300000 900000000\n');
+  fs.writeFileSync(path.join(dir, 'guard', 'level'), 'ok\n');
+  const done = run();
+  assert.match(done.stdout, /rc=0/, done.stderr);
+  // Liquify's archive (the own source did not answer): its URL asked for at the try, signed.
+  assert.deepEqual(done.calls, [`post https://snapshot-api.liquify.com/files/${LIQUIFY_ID}/download-url`, 'download https://dl.example.org/signed/1', 'stop', 'unpack', 'own', 'start']);
+  assert.equal(fs.readFileSync(path.join(home, 'data', 'state.db'), 'utf8'), 'new');
+  assert.equal(fs.readFileSync(path.join(home, 'data', 'application.db', '000001.ldb'), 'utf8'), 'table');
+  assert.equal(fs.readFileSync(path.join(home, 'data', 'priv_validator_state.json'), 'utf8'), '{"height":"29000000"}', 'this box\'s validator state');
+  assert.equal(fs.readFileSync(path.join(home, 'config', 'node_key.json'), 'utf8'), 'this box\'s node key', 'never the archive\'s config');
+  assert(!fs.existsSync(path.join(home, '.box-first-sync')), 'thornode-start.sh would wipe the restored data with the mark');
+  assert.deepEqual(fs.readdirSync(data).sort(), ['snapshot', 'thornode'], 'no data aside, no unpacking directory left');
+  assert.deepEqual(fs.readdirSync(path.join(data, 'snapshot')), [], 'the archive goes');
+  assert(!fs.existsSync(path.join(dir, 'lock')), 'the lock goes');
+  assert(!fs.existsSync(path.join(dir, 'guard', 'samples')), 'the disk guard measures its growth anew: the restore is no growth');
+  assert(fs.existsSync(path.join(dir, 'guard', 'level')), 'the guard\'s other state stays');
+  assert.match(done.stdout, /THORNode starts from block 29101740/);
+}));
+
+test('snapshot: refusals that leave THORNode as it is (too old, no room, a wrong SHA-256, a resync running, an external THORNode)', needsJq, () => scratch((dir) => {
+  const old = snapshotBox(path.join(dir, 'old'), { now: epoch('2026-12-20T00:00:00Z') });
+  const stale = old.run();
+  assert.match(stale.stderr, /the newest archive \(block 29110000, 29110000_thorchain-1\.tar\.gz\) is 95 hours old, more than BOX_SNAPSHOT_MAX_AGE_HOURS \(72\); THORNode was not touched/);
+  assert.deepEqual(stale.calls, []);
+  old.untouched();
+  // Room: the download, three times its size for the unpacking and the disk guard's critical line (60 GiB).
+  const small = snapshotBox(path.join(dir, 'small'), { free: 60 * 1073741824 });
+  const full = small.run();
+  assert.match(full.stderr, /60\.0 GiB free on the data disk; the download, its unpacking \(3 times its size\) and the disk guard's critical line \(60 GiB\) need/);
+  assert.deepEqual(full.calls, []);
+  small.untouched();
+  const wrong = snapshotBox(path.join(dir, 'wrong'), { ownSha: 'a'.repeat(64) });
+  const bad = wrong.run();
+  assert.match(bad.stderr, /the archive's SHA-256 is not the published one: removed; THORNode was not touched/);
+  assert.deepEqual(bad.calls, ['download https://snapshots.example.org/thornode/29110000_thorchain-1.tar.gz']);
+  assert.deepEqual(fs.readdirSync(path.join(wrong.data, 'snapshot')), []);
+  wrong.untouched();
+  // A rolling resync (or another restore) that holds the lock: refused before anything is read.
+  const busy = snapshotBox(path.join(dir, 'busy'));
+  fs.mkdirSync(path.join(dir, 'busy', 'lock'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'busy', 'lock', 'pid'), '4242\n');
+  fs.writeFileSync(path.join(dir, 'busy', 'lock', 'id'), 'boot-b 777\n');
+  const held = busy.run('', 'process_id() { [ "$1" = 4242 ] && echo "boot-b 777" || true; }');
+  assert.match(held.stderr, /a rolling resync or another snapshot restore is running \(pid 4242\); nothing was changed/);
+  assert.deepEqual(held.calls, []);
+  busy.untouched();
+  const unreachable = snapshotBox(path.join(dir, 'unreachable'), { unreachable: true }).run();
+  assert.match(unreachable.stderr, /cannot reach .*thornode\.snapshot: a directory above it lets no other account pass \(chmod o\+x\); THORNode was not touched/);
+  assert(!unreachable.calls.includes('stop'));
+  const external = snapshotBox(path.join(dir, 'external'), { env: 'BOX_THORNODE=external\n' }).run();
+  assert.match(external.stderr, /THORNode is external \(BOX_THORNODE=external\): not this box's to replace; nothing was changed/);
+  const user = snapshotBox(path.join(dir, 'user')).run('', 'probe_uid() { echo 1000; }');
+  assert.match(user.stderr, /run as root \(sudo\)/);
+}));
+
+test('snapshot: an unpacking that fails puts the old data back and starts THORNode on it; the archive stays for the next try', needsJq, () => scratch((dir) => {
+  const { home, data, run, untouched } = snapshotBox(dir, { unpackFails: true });
+  const failed = run();
+  assert.match(failed.stderr, /the archive could not be unpacked \(or holds no data\/state\.db\); THORNode runs on its data as before\. The archive stays in .*29110000_thorchain-1\.tar\.gz/);
+  assert.deepEqual(failed.calls, ['download https://snapshots.example.org/thornode/29110000_thorchain-1.tar.gz', 'stop', 'unpack', 'start']);
+  untouched();
+  assert.equal(fs.readFileSync(path.join(home, 'data', 'priv_validator_state.json'), 'utf8'), '{"height":"29000000"}');
+  assert.deepEqual(fs.readdirSync(data).sort(), ['snapshot', 'thornode']);
+  assert.deepEqual(fs.readdirSync(path.join(data, 'snapshot')), ['29110000_thorchain-1.tar.gz']);
+  // The next try uses it: no second download.
+  const again = snapshotBox(path.join(dir, 'again'));
+  fs.mkdirSync(path.join(again.data, 'snapshot'), { recursive: true });
+  fs.copyFileSync(path.join(dir, 'again', 'archive.tar.gz'), path.join(again.data, 'snapshot', '29110000_thorchain-1.tar.gz'));
+  fs.writeFileSync(path.join(again.data, 'snapshot', 'older.tar.gz.part'), 'x');
+  const kept = again.run();
+  assert.match(kept.stdout, /rc=0/, kept.stderr);
+  assert.deepEqual(kept.calls, ['stop', 'unpack', 'own', 'start'], 'the archive in place, checked again, not downloaded again');
+}));
+
+test('snapshot: the unpacking itself, as root never: the archive\'s config, keys, validator state, WAL and wasm cache stay out', () => {
+  const script = read('snapshot.sh');
+  const unpack = script.slice(script.indexOf('unpack() {'), script.indexOf('# Whether UNPACK_UID'));
+  assert.match(unpack, /setpriv --reuid="\$\{UNPACK_UID\}" --regid="\$\{UNPACK_UID\}" --clear-groups --no-new-privs\s*\\\s*tar -xf - -C "\$\{into\}" --no-same-owner --no-same-permissions --anchored/);
+  for (const name of ['config', 'keyring-file', 'data/priv_validator_state.json', 'data/cs.wal', 'data/wasm/cache', 'data/snapshots']) {
+    assert(unpack.includes(`--exclude=${name} `) || unpack.includes(`--exclude=${name}\n`), name);
+    assert(unpack.includes(`--exclude=./${name}`), `./${name}`);
+  }
+  assert.match(script, /^UNPACK_UID=65534$/m);
+  // The default sources: the box's own published archive first, Liquify's list after it.
+  assert.match(script, /^DEFAULT_SOURCES="https:\/\/node\.redacted\.money\/snapshots\/latest\.json https:\/\/snapshot-api\.liquify\.com\/files\/by-network\/thorchain\?type=mainnet-pruned"$/m);
+  // The lock is the rolling resync's (the same place and holder identity), so the two never run at once.
+  const defaults = bash(`source ${q(path.join(box, 'snapshot.sh'))}; echo "$RESYNC_LOCK"; echo "$PROC_DIR"`);
+  assert.equal(defaults.stdout, '/run/redacted-hops/resync.lock\n/proc\n');
+});
+
+test('install.sh snapshot: asks first, runs snapshot.sh as a unit of its own; --check runs it here; refused for an external THORNode', () => scratch((dir) => {
+  const data = path.join(dir, 'data');
+  fs.mkdirSync(path.join(data, 'thornode', 'data'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.env'), `BOX_DATA=${data}\n`);
+  const run = (body, env = {}) => bash(withInstall(`BOX_HOME=${q(dir)}; KEYS_DIR=${q(path.join(dir, 'etc'))}; UNIT_DIR=${q(path.join(dir, 'units'))}; probe_uid() { echo 0; };
+    systemd-run() { echo "systemd-run $*"; }; journalctl() { echo "journalctl $*"; }; ${body}; echo "rc=$?"`), { env });
+  assert.match(run('cmd_snapshot').stderr, /no snapshot\.sh in .*: run install\.sh upgrade \(from this package\) first/);
+  fs.writeFileSync(path.join(dir, 'snapshot.sh'), '#!/bin/sh\necho "snapshot $*"\n', { mode: 0o755 });
+  const check = run('cmd_snapshot --check');
+  assert.match(check.stdout, /^snapshot --check$/m);
+  assert.match(check.stdout, /rc=0/);
+  const asked = run('cmd_snapshot');
+  assert.match(asked.stderr, /BOX_YES=1/);
+  assert.doesNotMatch(asked.stdout, /systemd-run/);
+  const started = run('cmd_snapshot', { BOX_YES: '1' });
+  const line = started.stdout.split('\n').find((entry) => entry.startsWith('systemd-run '));
+  assert.ok(line, started.stdout + started.stderr);
+  for (const part of ['--unit=redacted-hops-snapshot', '--collect', '--property=After=docker.service', '--property=Wants=docker.service',
+    '--property=TimeoutStopSec=30min', '--property=KillMode=mixed', `--setenv=BOX_HOME=${dir}`, `${dir}/snapshot.sh`]) assert.ok(line.includes(part), `${part}: ${line}`);
+  assert.match(started.stdout, /the restore runs as redacted-hops-snapshot/);
+  assert.doesNotMatch(started.stdout, /^journalctl /m, 'not followed off a terminal');
+  assert.match(run('cmd_snapshot --now').stderr, /unknown option --now \(--check\)/);
+  assert.match(run('main help').stderr, /snapshot \[--check\]/);
+  fs.writeFileSync(path.join(dir, '.env'), `BOX_DATA=${data}\nBOX_THORNODE=external\nBOX_TLS=nginx\n`);
+  assert.match(run('cmd_snapshot', { BOX_YES: '1' }).stderr, /THORNode is external \(BOX_THORNODE=external\): this box holds no data of it to replace/);
+  // The box's own THORNode gets snapshot.sh placed with the other scripts (install and upgrade).
+  fs.writeFileSync(path.join(dir, '.env'), `BOX_DATA=${data}\nBOX_THORNODE=box\nBOX_TLS=caddy\n`);
+  fs.rmSync(path.join(dir, 'snapshot.sh'));
+  fs.mkdirSync(path.join(dir, 'units'));
+  const placed = run('copy_files');
+  assert.match(placed.stdout, /rc=0/, placed.stderr);
+  assert.equal(fs.readFileSync(path.join(dir, 'snapshot.sh'), 'utf8'), read('snapshot.sh'));
+  assert.equal(fs.statSync(path.join(dir, 'snapshot.sh')).mode & 0o777, 0o755);
 }));
 
 // --- the own-funds index and the rolling resync -------------------------------------------------------------------------------------------------
