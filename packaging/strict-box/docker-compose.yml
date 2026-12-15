@@ -83,8 +83,9 @@ services:
       THOR_AUTO_STATE_SYNC_ENABLED: "true"
       THOR_AUTO_STATE_SYNC_BLOCK_BUFFER: "5000"
       # The rolling resync checks against the running THORNode of this box first (it holds the blocks of the last BOX_MIN_RETAIN_BLOCKS),
-      # the gateway as the witness (measured on 2026-11-11: a snapshot accepted within two minutes, against none in two hours before).
-      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc}
+      # the gateway and a second provider as witnesses (measured on 2026-11-11: a snapshot accepted within two minutes, against none in
+      # two hours before; one witness alone stops it at its first timeout).
+      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.rujira.network}
       THOR_COSMOS_STATE_SYNC_SNAPSHOT_INTERVAL: "0"
       THOR_TENDERMINT_LOG_LEVEL: info
       # The RPC's request limit (thornode-start.sh): a relay's dry run sends its proofs hex-encoded, above CometBFT's 1 MB.

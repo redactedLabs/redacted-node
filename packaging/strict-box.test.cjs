@@ -88,7 +88,7 @@ test('compose: THORNode and Caddy, pinned as the K box pins them, THORNode on th
   const { THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: nextServers, ...nextRest } = next.environment;
   assert.deepEqual(nextRest, firstRest);
   assert.equal(firstServers, '${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.rujira.network,https://thorchain.ibs.team/rpc}');
-  assert.equal(nextServers, '${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc}');
+  assert.equal(nextServers, '${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.rujira.network}');
   assert.deepEqual(next.ports, ['127.0.0.1:27247:27147']);
   assert(next.volumes.includes('${BOX_DATA:?set BOX_DATA in .env}/thornode-next:/root/.thornode') && next.volumes.includes('./thornode-start.sh:/box/thornode-start.sh:ro'));
   assert.deepEqual([next.stop_grace_period, next.mem_limit, next.cpus], [thornode.stop_grace_period, thornode.mem_limit, thornode.cpus]);
@@ -136,6 +136,32 @@ exit 0
   fs.rmSync(path.join(dir, 'calls'), { force: true });
   return { ...result, calls };
 };
+
+test('THORNode start: a first state sync is marked, and one that never finished starts over; a synced data directory is kept', () => scratch((dir) => {
+  const home = path.join(dir, '.thornode');
+  const mark = path.join(home, '.box-first-sync');
+  // A fresh box: no data directory, so the start marks a first sync (render-config state-syncs into the empty directory).
+  let result = runStart(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert(fs.existsSync(mark), 'a first sync is marked');
+  assert(result.calls.includes('init'));
+  // Restarted before THORNode held a block: the data directory of the unfinished sync goes, and the sync starts over.
+  fs.mkdirSync(path.join(home, 'data', 'state.db'), { recursive: true });
+  fs.writeFileSync(path.join(home, 'data', 'state.db', 'MANIFEST'), 'x');
+  result = runStart(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /the first state sync did not finish; it starts over/);
+  assert(!fs.existsSync(path.join(home, 'data', 'state.db')), 'the unfinished sync\'s data is wiped');
+  assert(result.calls.includes('init') && fs.existsSync(mark), 'initialized again and marked again');
+  // A synced box (no mark): its data directory stays, and nothing is initialized.
+  fs.rmSync(mark);
+  fs.mkdirSync(path.join(home, 'data', 'state.db'), { recursive: true });
+  result = runStart(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert(fs.existsSync(path.join(home, 'data', 'state.db')) && !fs.existsSync(mark), 'kept, not marked');
+  assert(!result.calls.includes('init'));
+  assert.doesNotMatch(result.stderr, /starts over/);
+}));
 
 test('THORNode start: app state of a day, the window of blocks by default, every block on request, the minimal index; refusals', () => scratch((dir) => {
   const minimal = read('thornode-start.sh').match(MINIMAL_LINE)[1];
@@ -283,6 +309,13 @@ test('box settings: the history profiles, THORNode\'s memory and CPUs from the s
   run({});
   const kept = parseEnvFile(fs.readFileSync(path.join(dir, '.env'), 'utf8'));
   assert.deepEqual([kept.BOX_RESYNC_PEAK_GIB, kept.BOX_DISK_WARN_HYSTERESIS_DAYS], ['180', '5']);
+  // The light client's RPC servers: empty by default (compose's defaults apply), kept by a later run once set (2026-12-15: a run that
+  // dropped them restarted THORNode with other settings), and only http(s) URLs.
+  assert.deepEqual([env.BOX_STATE_SYNC_RPC_SERVERS, env.BOX_RESYNC_RPC_SERVERS], ['', '']);
+  run({ BOX_STATE_SYNC_RPC_SERVERS: 'https://rpc.one.example,https://rpc.two.example/rpc' });
+  run({});
+  assert.equal(parseEnvFile(fs.readFileSync(path.join(dir, '.env'), 'utf8')).BOX_STATE_SYNC_RPC_SERVERS, 'https://rpc.one.example,https://rpc.two.example/rpc');
+  assert.match(run({ BOX_RESYNC_RPC_SERVERS: 'https://a.example, https://b.example' }).stderr, /comma-separated http\(s\) URLs/);
   // The box's own THORNode and Caddy by default; the stack's shape is recorded for every later command.
   assert.deepEqual([env.BOX_THORNODE, env.BOX_TLS, env.BOX_THORNODE_RPC, env.BOX_THORNODE_LCD, env.BOX_THORNODE_CONTAINER, env.BOX_THORNODE_DATA, env.BOX_NGINX_USER],
     ['box', 'caddy', 'http://127.0.0.1:27147', 'http://127.0.0.1:1317', '', '', 'www-data']);

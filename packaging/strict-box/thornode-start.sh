@@ -18,8 +18,9 @@
 #       3.20.3) never prunes its transaction and block index, also not with min-retain-blocks: the list is what keeps it small.
 #
 # State sync: THORNode's own (THOR_AUTO_STATE_SYNC_ENABLED=true in docker-compose.yml) on a first start with an empty data
-# directory: render-config sets the trust height BLOCK_BUFFER blocks below the tip of the configured RPC servers. A start
-# that failed after writing data must be started over with `install.sh resync`.
+# directory: render-config sets the trust height BLOCK_BUFFER blocks below the tip of the configured RPC servers. A data
+# directory of a first state sync that never finished is started over here (below); any other broken state, with
+# `install.sh resync`.
 set -euo pipefail
 
 export SIGNER_NAME="${SIGNER_NAME:=thorchain}"
@@ -45,6 +46,17 @@ case "${index_events}" in
   *) echo "thornode-start: BOX_INDEX_EVENTS must be minimal or all" >&2; exit 1 ;;
 esac
 
+# A first state sync that never finished (2026-12-15): render-config state-syncs only into an empty data directory, so a
+# restart during the first sync (hours: a reboot, an upgrade, the installer run again) left a data directory it skipped, and
+# THORNode then started from the genesis and failed. A first sync is marked until THORNode holds a block (the watch below);
+# a start that finds the mark beside a data directory wipes it and state-syncs again, as install.sh resync does.
+first_sync=~/.thornode/.box-first-sync
+if [ -f "${first_sync}" ] && [ -e ~/.thornode/data/state.db ]; then
+  echo "thornode-start: the first state sync did not finish; it starts over" >&2
+  find ~/.thornode -mindepth 1 -delete
+fi
+[ -e ~/.thornode/data/state.db ] || { mkdir -p ~/.thornode && : > "${first_sync}"; }
+
 # The image's own helpers (ports, ulimit, init_chain), as fullnode.sh uses them (they are written for a shell without -u).
 set +u
 . "${THORNODE_SCRIPTS:-/scripts}/core.sh"
@@ -64,5 +76,17 @@ max_body="${BOX_RPC_MAX_BODY_BYTES:-10000000}"
 [[ "${max_body}" =~ ^[0-9]{7,9}$ ]] || { echo "thornode-start: BOX_RPC_MAX_BODY_BYTES must be 1000000 to 999999999 bytes" >&2; exit 1; }
 config=~/.thornode/config/config.toml
 sed "s/^max_body_bytes = .*/max_body_bytes = ${max_body}/" "${config}" > "${config}.box" && cat "${config}.box" > "${config}" && rm -f "${config}.box"
+
+# The first sync's mark goes once THORNode holds a block (its snapshot restored): from then on a restart continues where it was.
+if [ -f "${first_sync}" ]; then
+  start_pid=$$
+  ( while kill -0 "${start_pid}" 2> /dev/null; do
+      if curl -fsS --max-time 10 http://127.0.0.1:27147/status 2> /dev/null | grep -Eq '"latest_block_height": *"[1-9]'; then
+        rm -f "${first_sync}"
+        exit 0
+      fi
+      sleep 30
+    done ) < /dev/null > /dev/null 2>&1 &
+fi
 
 exec thornode start --pruning=custom --pruning-keep-recent="${keep_recent}" --pruning-interval=10 --min-retain-blocks="${min_retain}"

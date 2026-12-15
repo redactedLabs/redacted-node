@@ -332,6 +332,7 @@ ask() {
 env_value() { { sed -n -E "s/^$1=(.*)\$/\\1/p" "${BOX_HOME}/.env" 2> /dev/null | tail -n 1; } || true; }
 hops_env_value() { { sed -n -E "s/^$1=(.*)\$/\\1/p" "${HOPS_ENV}" 2> /dev/null | tail -n 1; } || true; }
 # A value in the environment wins over the one in .env, which wins over the default.
+valid_rpc_servers() { [[ "$1" =~ ^https?://[A-Za-z0-9._:/-]+(,https?://[A-Za-z0-9._:/-]+)*$ ]]; }
 setting() { local value="${!1:-$(env_value "$1")}"; printf '%s' "${value:-$2}"; }
 # This box's own containers only: with an external THORNode and this host's nginx there is no compose project, and nothing here
 # may start a second THORNode or a Caddy on a host that runs them already.
@@ -404,9 +405,16 @@ resolve_settings() {
 
 # .env (compose and the disk guard), mode 0600: what resolve_settings made of this run.
 render_env() {
-  local gid="$1" ram cpus
+  local gid="$1" ram cpus sync_servers resync_servers
   ram="$(probe_ram_gib)"
   cpus="$(probe_cpus)"
+  # The light client's RPC servers (docker-compose.yml), kept as the operator set them: a run that dropped them changed
+  # THORNode's settings and restarted it (2026-12-15). Empty, compose's defaults apply.
+  sync_servers="$(setting BOX_STATE_SYNC_RPC_SERVERS '')"
+  resync_servers="$(setting BOX_RESYNC_RPC_SERVERS '')"
+  for value in "${sync_servers}" "${resync_servers}"; do
+    [ -z "${value}" ] || valid_rpc_servers "${value}" || die "BOX_STATE_SYNC_RPC_SERVERS and BOX_RESYNC_RPC_SERVERS must be comma-separated http(s) URLs"
+  done
   ( umask 077
     {
       printf 'BOX_DOMAIN=%s\nBOX_DATA=%s\nBOX_CHAIN_ID=%s\nREDACTED_API_GID=%s\n' "${BOX_DOMAIN}" "${BOX_DATA}" "${BOX_CHAIN_ID}" "${gid}"
@@ -419,6 +427,7 @@ render_env() {
       printf 'BOX_THORNODE=%s\nBOX_TLS=%s\nBOX_THORNODE_RPC=%s\nBOX_THORNODE_LCD=%s\nBOX_THORNODE_CONTAINER=%s\nBOX_THORNODE_DATA=%s\nBOX_NGINX_USER=%s\n' \
         "${BOX_THORNODE}" "${BOX_TLS}" "${BOX_THORNODE_RPC}" "${BOX_THORNODE_LCD}" "${BOX_THORNODE_CONTAINER}" "${BOX_THORNODE_DATA}" "${BOX_NGINX_USER}"
       printf 'BOX_THORNODE_RPC_OWN=%s\n' "${BOX_THORNODE_RPC_OWN}"
+      printf 'BOX_STATE_SYNC_RPC_SERVERS=%s\nBOX_RESYNC_RPC_SERVERS=%s\n' "${sync_servers}" "${resync_servers}"
     } > "${BOX_HOME}/.env.new"
   )
   mv "${BOX_HOME}/.env.new" "${BOX_HOME}/.env"
