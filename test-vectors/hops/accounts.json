@@ -1,0 +1,60 @@
+{
+ "spec_section": "3.10, 4.5, 6.6",
+ "account_index": 0,
+ "full_key": {
+  "ikm": "S || d",
+  "label": "hops/v1/kdf/account-full || u32(0)",
+  "sk_seed": "68476f7374f205aef0fe2fe04c2ad435",
+  "sk_prf": "a3d0a2a90094f52d793b80f38fd29886",
+  "pk_seed": "a79672d989beb313acbb96dcc1d6d039",
+  "vk": "a79672d989beb313acbb96dcc1d6d0391852af4141e61d9411d38fc08a51821e"
+ },
+ "safe_key": {
+  "ikm": "S",
+  "label": "hops/v1/kdf/account-safe || u32(0)",
+  "sk_seed": "51988535da43bc0c9f08db69cf4862d4",
+  "sk_prf": "614ab9a61f4c25e8e368adcd0647324a",
+  "pk_seed": "9ec314aa2bb9b925de6b812b64e3a0a1",
+  "vk": "9ec314aa2bb9b925de6b812b64e3a0a141644ca3f9d3ab6c731860f2b20ddafa"
+ },
+ "dest_salt": "38211082058ff41390068fd23814d2fcc0a3d9faf7b9b5c9efc1d27dd01e8a2e",
+ "dest_commit": "d5d2fef6c17e1df1a765e83dd1f97f0299059c5a557fdd53cfc8f986da99fd0e",
+ "slot_generation": 0,
+ "slot_count": 1024,
+ "slot_rho": [
+  "f8bd596ca09d83ab739acee5e71a3af313bd3be9de9627b04dd1f65f25edfe8d",
+  "b7088e14fc99e05684681c254a765af1e49b22f3de88a2171ed4c22c2fcea1d6",
+  "09766ce4b46ac2e8d5a9636159cec9e5d8db284450acee2e4e2a51ddcc179356",
+  "3bd328d23f2a72ff91a67a80e763ed46a53d2afb767a7e1ec032a74189f61d89"
+ ],
+ "slot_inner": [
+  "016503cf1e8c2748988a7b2bba5eded5b2c5681763731dbaac785ef6ce56adb3",
+  "68d48321cc19111c29d2c22e87acd48ecbf67dea01fbcdc5ec3eab4a9f7590c0",
+  "094eef5868c10454322a61c27061e5d951b8da88da4aa09c81005b4e7700638c",
+  "fcd474ac3eb7fc428d44b27056c64e6b7e509d6be0c284401248a436b09d4bf8"
+ ],
+ "slot_root": "02ac513ddd5c8cebe0d6a520e0c202e5b543e728a7fc1e8b5dc5592a6b4dde99",
+ "slot_path_k0": [
+  "68d48321cc19111c29d2c22e87acd48ecbf67dea01fbcdc5ec3eab4a9f7590c0",
+  "1259f6c1827eee7ae8d08a1d7ca374c7fb67ff6c8cb2198ce6402f595590c9f4",
+  "997e67f4cdd231c3119343d7944c59d6f91b952c152928df35fa53ac0e287e7d",
+  "5c22c8e7fa7ad12a921f222776a14e9663dc8b7e3f577d1dd73ad81a7283766d",
+  "a47bb76507c1a6431fe12bf15db93e72dd5c144ed17f2b69255467229dae5c46",
+  "6d069bb8139dd5737e4e7047ea32ef56c4c3a2617e0758217dc5824a02f2deb0",
+  "276913fbef1e61de03cbf8373477af9091474285da598b31aaeb2505f21dc0c1",
+  "d375792eb7288d3df2cfe509e32927d03e8d6aa010c05a536080b7f6c063393d",
+  "8566c33ee6f69c05d7f8fcdec3c2e0e387144743fe71bc4218c754dd343ef549",
+  "1391e8095b50d9944de4377822457b682536ad379f0f1489bc55a75fd9ef9209"
+ ],
+ "policy_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+ "loosen_delay": 14400,
+ "instantiate2_salt": "9ab9822d1a64f681d4c466e68ee35f98b1c2c212a62d001f765755db40da04e9",
+ "account_code_checksum": "5f12dbaf8a15be44c99410ad3754278ce53aebaed01e4c55665e5065c8f5256c",
+ "account_address": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+ "return_k0": {
+  "amount": "1000000000",
+  "denom": "rune",
+  "cm": "ed0bad474761308a4bee011031b9e0336bb7434d262ef0448b0bf5f09cdb8860"
+ },
+ "generator": "hops-strict-v1-vectors/1"
+}

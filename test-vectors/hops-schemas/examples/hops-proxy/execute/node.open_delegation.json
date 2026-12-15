@@ -1,0 +1,12 @@
+{
+  "node": {
+    "open_delegation": {
+      "commission_bps": 1,
+      "op": {
+        "expiry_height": 1000300,
+        "nonce": 1,
+        "signature": "ZXhhbXBsZSBieXRlcw=="
+      }
+    }
+  }
+}

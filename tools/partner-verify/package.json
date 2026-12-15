@@ -1,0 +1,27 @@
+{
+  "name": "@redacted/partner-verify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "redacted-partner-verify: ledger collector, statements, sampling and the verifiers' checks of the partner revenue share (partner-spec §5).",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "bin": {
+    "redacted-partner-verify": "bin/redacted-partner-verify.js"
+  },
+  "main": "dist/tools/partner-verify/src/format.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "TS_NODE_TRANSPILE_ONLY=true TS_NODE_PROJECT=tsconfig.json node --test -r ts-node/register test/*.test.ts",
+    "vectors": "TS_NODE_TRANSPILE_ONLY=true TS_NODE_PROJECT=tsconfig.json node -r ts-node/register scripts/make-vectors.ts",
+    "cli": "TS_NODE_TRANSPILE_ONLY=true TS_NODE_PROJECT=tsconfig.json node -r ts-node/register src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

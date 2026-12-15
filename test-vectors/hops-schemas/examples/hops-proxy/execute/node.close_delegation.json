@@ -1,0 +1,11 @@
+{
+  "node": {
+    "close_delegation": {
+      "op": {
+        "expiry_height": 1000300,
+        "nonce": 1,
+        "signature": "ZXhhbXBsZSBieXRlcw=="
+      }
+    }
+  }
+}

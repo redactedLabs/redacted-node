@@ -1,0 +1,5 @@
+{
+  "set_max_accounts_per_block": {
+    "max_accounts_per_block": 1
+  }
+}

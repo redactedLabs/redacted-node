@@ -1,0 +1,27 @@
+{
+  "about": "Release C's cut as the contract repository records it (hops-final reports/final-audit-2026-11-18/release-c-launch-profile.json, release_c), copied by scripts/sync-release-c-cut.sh and never edited by hand. src/hops/node/releaseCut.test.ts checks the node's release C constants against it; the tests take release C's codes from it (src/hops/testing/releaseC.ts).",
+  "integration_branch": "release/post-audit",
+  "build_tree_commit": "72cac111be0554427737dc105cc5afbd43519044",
+  "contract_version": "1.4.0",
+  "sha256": {
+    "hops_proxy.wasm": "3dadd1c9b9ec5c2083bbb316958cdf9ea01b086b27b4798e524c26264431500d",
+    "hops_proxy-rescue.wasm": "7658d216c2d95c5a895da96e0acd10c4781f01dd4301338981368e26e15a3ae5",
+    "redacted_sub_wallet.wasm": "8ac9174c0594db6eb70b0f55adc19b6773b019ac4859a9b3c5b80fa913033a03",
+    "redacted_swap_escrow.wasm": "04e0bb1b61feccb0ade119bbec16be8c0e5143f9411fc1896b87088dfded169d",
+    "hops_timelock.wasm": "8a505b22fabac7dd9634aa02ff33f8448f71ef899c60e815399ed83792159b61",
+    "hops_stark_verifier.wasm": "a725c2c1b0e8d57e36ecdb5897708ee00a6c6c4e2110777c0d8576499d94f03b",
+    "hops_agg_verifier.wasm": "21d05aa5fdcfde9de2db83f07111d2f9eec157680bd7f9dd6d8ce82a2ead5422"
+  },
+  "store_order": [
+    "hops_proxy.wasm",
+    "hops_proxy-rescue.wasm",
+    "redacted_sub_wallet.wasm",
+    "redacted_swap_escrow.wasm"
+  ],
+  "freeze3": {
+    "version": "v2.14.1",
+    "source_commit": "c9842fbfeb65a22b847f7f188a57a3ac10464378",
+    "sha256sums_sha256": "9fc81607543ac2616e0858397a2d9bc731e814b55de106315abd2ddff756da57"
+  },
+  "own_funds_contract_policy_sha256": "bbfa90415ed8dd99b433bb0b7226467cf9895014bd6d9e3a38eb6cb54705c8ec"
+}

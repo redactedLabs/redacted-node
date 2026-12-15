@@ -1,0 +1,154 @@
+# Strict node in a box: the data plane of a Strict node (docs/OPERATOR-GUIDE-STRICT.md).
+#
+#   thornode   THORChain's own image as a full node that is no validator, started by THORNode's own state sync, with the
+#              transaction index on and pruned to what the Strict node needs (thornode-start.sh says what and why).
+#   caddy      TLS for the node's public endpoint (certificates obtained and renewed automatically), no access log.
+#
+# The Strict node itself is the systemd package of this repository (packaging/redacted-hops.service, installed on the host by
+# install.sh); caddy reaches it over its Unix socket. THORNode listens on this host only (127.0.0.1); caddy binds 80 and 443
+# on the host's own network. Nothing else is published.
+#
+# The image versions are THORChain's own, pinned as node-launcher pins them (a tag and its digest, which Docker checks).
+# Change a version and its digest together; THORNode's version is tied to block heights (the guide's "Upgrade").
+name: redacted-strict
+
+services:
+  thornode:
+    image: registry.gitlab.com/thorchain/thornode:mainnet-3.22.0@sha256:388ce2c8f18f90ff6dc85a1158e0ba91708dc938388d396caa0261a80a94ca16
+    restart: unless-stopped
+    # A clean stop (LevelDB closed) before Docker kills it: the disk guard and every upgrade rely on it.
+    stop_grace_period: 2m
+    command: ["/bin/bash", "/box/thornode-start.sh"]
+    environment:
+      NET: mainnet
+      CHAIN_ID: ${BOX_CHAIN_ID:-thorchain-1}
+      # THORNode's own state sync on a first start (an empty data directory): measured on 2026-10-03, 11 hours to a node in
+      # sync with the chain; a trust height 5,000 blocks back, which the RPC gateway's pruned nodes still hold.
+      THOR_AUTO_STATE_SYNC_ENABLED: "true"
+      THOR_AUTO_STATE_SYNC_BLOCK_BUFFER: "5000"
+      # The servers the state sync's light client checks a snapshot against (the first is the primary, the rest witnesses). THORNode's
+      # default lists one gateway twice: on 2026-11-10 one timeout left it no witness and it refused every snapshot. A second
+      # provider keeps one timeout from stopping it: the public read-only RPC of the Redacted network (blocks of about 9 days), or
+      # BOX_STATE_SYNC_RPC_SERVERS (comma separated) for others.
+      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_STATE_SYNC_RPC_SERVERS:-https://gateway.liquify.com/chain/thorchain_rpc,https://rpc.redacted.money}
+      # This node serves no state sync snapshots of its own.
+      THOR_COSMOS_STATE_SYNC_SNAPSHOT_INTERVAL: "0"
+      THOR_TENDERMINT_LOG_LEVEL: info
+      # The RPC's request limit (thornode-start.sh): a relay's dry run sends its proofs hex-encoded, above CometBFT's 1 MB.
+      BOX_RPC_MAX_BODY_BYTES: ${BOX_RPC_MAX_BODY_BYTES:-10000000}
+      # The history the Strict node needs (thornode-start.sh): app state of one day, blocks per BOX_HISTORY (the window of 129,600 by
+      # default: the own-funds index carries what is older, docs/OPERATOR-GUIDE-STRICT.md "Disk and pruning"), the index list.
+      BOX_STATE_KEEP_RECENT: ${BOX_STATE_KEEP_RECENT:-14400}
+      BOX_MIN_RETAIN_BLOCKS: ${BOX_MIN_RETAIN_BLOCKS:-129600}
+      BOX_INDEX_EVENTS: ${BOX_INDEX_EVENTS:-minimal}
+    volumes:
+      - ${BOX_DATA:?set BOX_DATA in .env}/thornode:/root/.thornode
+      - ./thornode-start.sh:/box/thornode-start.sh:ro
+    ports:
+      # The RPC the node reads, searches and submits through (REDACTED_RPC, HOPS_OWN_FUNDS_RPC) and THORNode's API: this host only.
+      - "127.0.0.1:27147:27147"
+      - "127.0.0.1:1317:1317"
+    # Measured steady state: 0.4 cores and 4.3 GiB of its own plus page cache; the state sync's index pass peaked at 14.3 GiB
+    # under a 20 GB cap without an out-of-memory kill. install.sh sets these from the server's size.
+    mem_limit: ${BOX_THORNODE_MEMORY:-20g}
+    cpus: ${BOX_THORNODE_CPUS:-6}
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:27147/status > /dev/null"]
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 15m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # The rolling resync's second THORNode (rolling-resync.sh; only under `--profile resync`): the same image, start script and settings,
+  # its own data directory, its RPC on this host at 27247 while it state-syncs beside the first. After the switch it is the first.
+  thornode-next:
+    profiles: ["resync"]
+    image: registry.gitlab.com/thorchain/thornode:mainnet-3.22.0@sha256:388ce2c8f18f90ff6dc85a1158e0ba91708dc938388d396caa0261a80a94ca16
+    restart: unless-stopped
+    stop_grace_period: 2m
+    command: ["/bin/bash", "/box/thornode-start.sh"]
+    environment:
+      NET: mainnet
+      CHAIN_ID: ${BOX_CHAIN_ID:-thorchain-1}
+      THOR_AUTO_STATE_SYNC_ENABLED: "true"
+      THOR_AUTO_STATE_SYNC_BLOCK_BUFFER: "5000"
+      # The rolling resync checks against the running THORNode of this box first (it holds the blocks of the last BOX_MIN_RETAIN_BLOCKS),
+      # the gateway as the witness (measured on 2026-11-11: a snapshot accepted within two minutes, against none in two hours before).
+      THOR_TENDERMINT_STATE_SYNC_RPC_SERVERS: ${BOX_RESYNC_RPC_SERVERS:-http://thornode:27147,https://gateway.liquify.com/chain/thorchain_rpc}
+      THOR_COSMOS_STATE_SYNC_SNAPSHOT_INTERVAL: "0"
+      THOR_TENDERMINT_LOG_LEVEL: info
+      # The RPC's request limit (thornode-start.sh): a relay's dry run sends its proofs hex-encoded, above CometBFT's 1 MB.
+      BOX_RPC_MAX_BODY_BYTES: ${BOX_RPC_MAX_BODY_BYTES:-10000000}
+      BOX_STATE_KEEP_RECENT: ${BOX_STATE_KEEP_RECENT:-14400}
+      BOX_MIN_RETAIN_BLOCKS: ${BOX_MIN_RETAIN_BLOCKS:-129600}
+      BOX_INDEX_EVENTS: ${BOX_INDEX_EVENTS:-minimal}
+    volumes:
+      - ${BOX_DATA:?set BOX_DATA in .env}/thornode-next:/root/.thornode
+      - ./thornode-start.sh:/box/thornode-start.sh:ro
+    ports:
+      - "127.0.0.1:27247:27147"
+    mem_limit: ${BOX_THORNODE_MEMORY:-20g}
+    cpus: ${BOX_THORNODE_CPUS:-6}
+    # It yields to the running THORNode (2026-11-30: a state sync's restore stalled the running one): an eighth of its CPU weight
+    # (Docker's default is 1024), and the lowest IO weight. The IO weight counts only where the disk's scheduler weighs groups (BFQ);
+    # elsewhere Docker drops it with a warning and the free-space checks of rolling-resync.sh and the CPU weight are what protect.
+    cpu_shares: 128
+    blkio_config:
+      weight: 10
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:27147/status > /dev/null"]
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 15m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2.11.4@sha256:0c994536bddb66445885237f1a5dcc1916bccea922661c76b4e9fc24061f9b52
+    restart: unless-stopped
+    # The host's network: every client reaches Caddy with its own address, IPv6 included (the node's per-client limits count
+    # them apart), the host's firewall governs ports 80 and 443, and Caddy's admin interface is off (Caddyfile).
+    network_mode: host
+    environment:
+      BOX_DOMAIN: ${BOX_DOMAIN:?set BOX_DOMAIN in .env}
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    # The node's socket belongs to the group redacted-node-api (mode 0660): Caddy joins that group and sees nothing else.
+    group_add:
+      - "${REDACTED_API_GID:?set REDACTED_API_GID in .env}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./hops.caddy:/etc/caddy/hops.caddy:ro
+      - /run/redacted-node:/run/redacted-node:ro
+      - ${BOX_DATA}/caddy/data:/data
+      - ${BOX_DATA}/caddy/config:/config
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

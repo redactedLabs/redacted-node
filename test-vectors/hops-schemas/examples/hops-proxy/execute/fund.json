@@ -1,0 +1,63 @@
+{
+  "fund": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "amount": "1000000",
+    "cm_out": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "consent": {
+      "key": "full",
+      "nonce": 1,
+      "signature": "ZXhhbXBsZSBieXRlcw=="
+    },
+    "create": {
+      "dest_commit": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+      "full_vk": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+      "loosen_delay": 14400,
+      "policy": {
+        "allow": {
+          "bank": [
+            "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+          ],
+          "thor": "deny",
+          "wasm": [
+            {
+              "class": "send",
+              "contract": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3",
+              "max_funds": [],
+              "variants": []
+            }
+          ]
+        },
+        "max_relayer_fee": {
+          "amount": "1000000",
+          "denom": "rune"
+        },
+        "send": [
+          {
+            "capacity": "1000000",
+            "denom": "rune",
+            "refill_per_block": "1000000"
+          }
+        ],
+        "trade": [
+          {
+            "capacity": "1000000",
+            "denom": "rune",
+            "refill_per_block": "1000000"
+          }
+        ]
+      },
+      "pop_safe": "ZXhhbXBsZSBieXRlcw==",
+      "safe_vk": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+      "slot_count": 1024,
+      "slot_root": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+    },
+    "denom": "rune",
+    "expiry_height": 1000300,
+    "hc": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "nullifiers": [
+      "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+    ],
+    "relayer": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "root": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+  }
+}

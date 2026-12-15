@@ -1,0 +1,6 @@
+{
+  "set_holdback": {
+    "bps": 1,
+    "denom": "rune"
+  }
+}

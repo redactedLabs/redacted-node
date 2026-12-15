@@ -1,0 +1,10 @@
+{
+  "tighten_admission": {
+    "tightening": {
+      "account_funding": "signed",
+      "admission_delay_blocks": 1,
+      "own_funds_fast_path": false,
+      "return_delay_blocks": 1
+    }
+  }
+}

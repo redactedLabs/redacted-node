@@ -1,0 +1,312 @@
+{
+  "contract_name": "hops-agg-verifier-interface",
+  "contract_version": "1.0.0",
+  "idl_version": "1.0.0",
+  "instantiate": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "InstantiateMsg",
+    "description": "Refused unless the chain id contains `local`.",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "execute": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "ExecuteMsg",
+    "description": "`hops-agg-verifier` (§6.12, §10): the outer proof's only public input is `batch_digest`. The receipts are the STARK verifier's with `agg_vk_id` and the 32 bytes of `batch_digest` (`SHA-256(u16_be(agg_vk_id) ‖ batch_digest ‖ consumer)`).",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "verify"
+        ],
+        "properties": {
+          "verify": {
+            "type": "object",
+            "required": [
+              "agg_vk_id",
+              "batch_digest",
+              "proof"
+            ],
+            "properties": {
+              "agg_vk_id": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0.0
+              },
+              "batch_digest": {
+                "type": "string"
+              },
+              "consumer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "proof": {
+                "$ref": "#/definitions/Binary"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "consume_receipt"
+        ],
+        "properties": {
+          "consume_receipt": {
+            "type": "object",
+            "required": [
+              "receipt_id"
+            ],
+            "properties": {
+              "receipt_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "prune_receipts"
+        ],
+        "properties": {
+          "prune_receipts": {
+            "type": "object",
+            "required": [
+              "limit"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    ],
+    "definitions": {
+      "Binary": {
+        "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+        "type": "string"
+      }
+    }
+  },
+  "query": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "QueryMsg",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "verify"
+        ],
+        "properties": {
+          "verify": {
+            "type": "object",
+            "required": [
+              "agg_vk_id",
+              "batch_digest",
+              "proof"
+            ],
+            "properties": {
+              "agg_vk_id": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0.0
+              },
+              "batch_digest": {
+                "type": "string"
+              },
+              "proof": {
+                "$ref": "#/definitions/Binary"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "vk_set"
+        ],
+        "properties": {
+          "vk_set": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "receipt"
+        ],
+        "properties": {
+          "receipt": {
+            "type": "object",
+            "required": [
+              "consumer",
+              "receipt_id"
+            ],
+            "properties": {
+              "consumer": {
+                "type": "string"
+              },
+              "receipt_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    ],
+    "definitions": {
+      "Binary": {
+        "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+        "type": "string"
+      }
+    }
+  },
+  "migrate": null,
+  "sudo": null,
+  "responses": {
+    "receipt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ReceiptResponse",
+      "type": "object",
+      "properties": {
+        "expiry_height": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "verify": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VerifyResponse",
+      "type": "object",
+      "required": [
+        "valid"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vk_set": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VkSetResponse",
+      "type": "object",
+      "required": [
+        "entries",
+        "set_digest"
+      ],
+      "properties": {
+        "entries": {
+          "description": "Ascending `vk_id`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VkEntry"
+          }
+        },
+        "set_digest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "VkEntry": {
+          "description": "One verifying key of a verifier's set (§6.12).",
+          "type": "object",
+          "required": [
+            "log_blowup",
+            "log_rows",
+            "num_public",
+            "num_queries",
+            "profile_id",
+            "query_pow_bits",
+            "stmt_id",
+            "vk_digest",
+            "vk_id",
+            "width"
+          ],
+          "properties": {
+            "log_blowup": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "log_rows": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "num_public": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "num_queries": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "profile_id": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "query_pow_bits": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "stmt_id": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "vk_digest": {
+              "type": "string"
+            },
+            "vk_id": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "width": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

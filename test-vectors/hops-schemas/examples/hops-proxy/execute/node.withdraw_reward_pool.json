@@ -1,0 +1,12 @@
+{
+  "node": {
+    "withdraw_reward_pool": {
+      "amount": [
+        {
+          "amount": "1000000",
+          "denom": "rune"
+        }
+      ]
+    }
+  }
+}

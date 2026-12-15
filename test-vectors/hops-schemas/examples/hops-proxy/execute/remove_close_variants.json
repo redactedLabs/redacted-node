@@ -1,0 +1,14 @@
+{
+  "remove_close_variants": {
+    "remove": [
+      {
+        "body": {
+          "empty": {}
+        },
+        "code_id": 1,
+        "contract": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3",
+        "variant": "close_position"
+      }
+    ]
+  }
+}

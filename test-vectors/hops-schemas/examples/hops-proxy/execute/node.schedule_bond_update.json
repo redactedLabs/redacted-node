@@ -1,0 +1,8 @@
+{
+  "node": {
+    "schedule_bond_update": {
+      "activation_height": 1000300,
+      "amount": "1000000"
+    }
+  }
+}

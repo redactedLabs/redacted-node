@@ -1,0 +1,6 @@
+{
+  "admit_deposits": {
+    "kind": "deposit",
+    "limit": 1
+  }
+}

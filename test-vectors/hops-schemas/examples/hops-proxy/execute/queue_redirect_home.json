@@ -1,0 +1,28 @@
+{
+  "queue_redirect_home": {
+    "home": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "id": 1,
+    "proof": {
+      "notes": [
+        {
+          "amount": "1000000",
+          "denom": "rune",
+          "index": 1,
+          "rho": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+        }
+      ],
+      "opening": {
+        "a": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "g": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "hd": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "hsalt": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "nk": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "rd": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "rules": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "v": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+      },
+      "rescue": "example"
+    },
+    "salt": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "set_app_canaries": {
+    "add": [
+      {
+        "account_nonce": 1,
+        "tag": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+      }
+    ],
+    "remove": [
+      "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+    ]
+  }
+}

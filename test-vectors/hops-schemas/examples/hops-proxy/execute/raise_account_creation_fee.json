@@ -1,0 +1,5 @@
+{
+  "raise_account_creation_fee": {
+    "amount": "1000000"
+  }
+}

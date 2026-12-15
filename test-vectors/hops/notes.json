@@ -1,0 +1,83 @@
+{
+ "spec_section": "4",
+ "denom": "rune",
+ "denom32": "5c25f33ab07e9f56fa7409cc29e4ef4ad4b2e23793dc612d647589134d153dd6",
+ "note_version_word": "00010001",
+ "rho_deposit_input": "u32(header_generation) || u32(device_id) || u64(counter) (errata E-7)",
+ "nullifier": "C_nf(nk || C_nn(rho || cm)) (errata E-22)",
+ "rho_child": "C_rho(ck || nf_a) for one input; C_rho(C_rho(ck || nf_a) || nf_b) for two; ck = C_ck(sk || 0^32) (errata E-23)",
+ "deposits": [
+  {
+   "header_generation": 0,
+   "device_id": 0,
+   "counter": 0,
+   "amount": "10000000000",
+   "rho": "74cdd13ea57a094e6f0d3362c8be67d46e43ccde2aaf2240ca6bd158fe79a4e4",
+   "inner": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+   "val": "651e3e3ddb1373e0e14e765549f2788d43a378984ec668d9b95613c914ace561",
+   "cm": "1bb02ecc67b844628f747d12181e631112ab7ea43af6ba5fb5bc988be78bf62e",
+   "nf": "c51afbbb434be9d2b6e8200084321f023bc42c73afc74376a44ae99612855fee",
+   "leaf_index": 3
+  },
+  {
+   "header_generation": 0,
+   "device_id": 0,
+   "counter": 1,
+   "amount": "2000000000",
+   "rho": "411187945f75bcb4f13079b5729453f4573e370a2e5d6df916fb71fd0e6cb133",
+   "inner": "656a0b93f6ce3e55d5357b2c444d85207064c92a3ff086dcdf7082ac5cb462aa",
+   "val": "ca1a7e9e2c46dca6bd714ceff3c93b944a9b606412c3bb3ae5ba7224846ef90f",
+   "cm": "5b2d99f9c45167e8e70563c1f2ef289695d058fc071e9c34d6d9845db56d6a93",
+   "nf": "843f04db39630a22b7d608446ddf1f3c6a3c08cdea731eaa554190352fbacf5c",
+   "leaf_index": 4
+  },
+  {
+   "header_generation": 0,
+   "device_id": 0,
+   "counter": 2,
+   "amount": "500000000",
+   "rho": "948d99e697b0c048496dc5a3d501d78243efa51609129d8bb0de51ef933190c4",
+   "inner": "b5e604f844221d4c4c9e76b0d2148aa86c8bcfcd4b724aafa44f41c5f8868233",
+   "val": "e38b6e4c7a906f0889ad0af437698362346ae832a992e443a5a053b354e5264f",
+   "cm": "b6e4f3030751fccc998d796a3c729d19d46f626e91f2b306d2d7b5cf7e59a37f",
+   "nf": "c16a9a537cbc12170073a1733ea6736b41c5c25ff61d3579c50b3979c89dbc38",
+   "leaf_index": 5
+  }
+ ],
+ "children": [
+  {
+   "stmt": "FAST1",
+   "parent_nf": "c51afbbb434be9d2b6e8200084321f023bc42c73afc74376a44ae99612855fee",
+   "rho": "1194f027dc3d655ce81151c7f5aa3cd24db62a846c0ae9bba5d16b39e56c79b9",
+   "amount": "5000000000",
+   "cm": "6a7421b88fdafef6a60dd10259a0aa8bfc4dc7f078c6dc496ba3766eec894a0c",
+   "nf": "e5078f1bb72a37bb203d8ae3d9dc9e0b15a089329528d13f903be0e36545301d"
+  },
+  {
+   "stmt": "FAST1",
+   "parent_nf": "843f04db39630a22b7d608446ddf1f3c6a3c08cdea731eaa554190352fbacf5c",
+   "rho": "ca8ffd60bddddb1c60a4c414129e4ac695b5f65bc64a294aaab027df546c4c65",
+   "amount": "0",
+   "cm": "db897e38051a02871784c5690710192a6933f88a3037a251826d162167a965f8",
+   "nf": "312db6e2cd79e3c10cb01015d57fb4a4a845a4d2fbbf9f74e3b73637330e62ab"
+  },
+  {
+   "stmt": "FAST2",
+   "parent_nf_a": "c16a9a537cbc12170073a1733ea6736b41c5c25ff61d3579c50b3979c89dbc38",
+   "parent_nf_b": "e5078f1bb72a37bb203d8ae3d9dc9e0b15a089329528d13f903be0e36545301d",
+   "rho": "ee8c4d9e902d6a3edd062af8df128ef310c68aa3e482499bcaecfdae5abf8f5f",
+   "amount": "5500000000",
+   "cm": "1f05be06ddadfd2721711aab7c35bd7bde39a7d06685c190f758d559471271b5",
+   "nf": "057321d2b3cc4612554476b52e183010f648725328114a8df5ebe75aa68fb6fd"
+  },
+  {
+   "stmt": "SLOW1",
+   "parent_nf": "057321d2b3cc4612554476b52e183010f648725328114a8df5ebe75aa68fb6fd",
+   "rho": "89ddc09989661869ac999880194613a42ada10d6e28f73a69acc71d824970158",
+   "amount": "4500000000",
+   "cm": "d496816281a6f5507adf0bc6c3e87a58fa1bb9daa0da690efdf074ba5d039d6f",
+   "nf": "d5f418f9bf274eaf19a5c1537aa06433898971166a081857d665c4b193d39bc9"
+  }
+ ],
+ "generator": "hops-strict-v1-vectors/1"
+}

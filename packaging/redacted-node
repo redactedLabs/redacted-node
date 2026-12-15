@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+release_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# Root runs this release only when no other account can change what it runs:
+# the release (its Node.js runtime and node_modules included) and every
+# directory above it are owned by root and writable by no other account, as
+# install-linux.sh leaves it when run as root. Checked here, before the
+# release's own node binary runs (audit: an install as the service account
+# let that account's files run as root).
+if [ "$(id -u)" = 0 ]; then
+  dir="${release_dir}"
+  while :; do
+    if [ -n "$(find "${dir}" -maxdepth 0 \( ! -user 0 -o -perm -020 -o -perm -002 \) -print)" ]; then
+      echo "redacted-node: refusing to run as root: ${dir} is not owned by root or is writable by another account" >&2
+      exit 1
+    fi
+    [ "${dir}" = / ] && break
+    dir="$(dirname "${dir}")"
+  done
+  unsafe="$(find "${release_dir}" \( ! -user 0 -o \( ! -type l \( -perm -020 -o -perm -002 \) \) \) -print)"
+  if [ -n "${unsafe}" ]; then
+    echo "redacted-node: refusing to run as root: ${release_dir} has files another account owns or can write (install the release as root)" >&2
+    exit 1
+  fi
+fi
+exec "${release_dir}/runtime/bin/node" "${release_dir}/node-cli.cjs" "$@"

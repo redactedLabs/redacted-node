@@ -1,0 +1,12 @@
+{
+  "name": "hops-verify2",
+  "protocol": 1,
+  "source": "hops integration 283eda3 (the release candidate after pass 14 and pass 13b; INTEGRATION.md §5.1: both binaries byte-identical to the ones first recorded at faf8904), crates/hops-verifier-2 (errata E-44; unchanged since 0244801, pass 12)",
+  "build": "crates/hops-verifier-2/scripts/build-verify2-release.sh --target <x86_64-unknown-linux-musl for linux-x64, the build host's own for darwin-arm64>, from a clean git archive export of the source commit (errata E-21)",
+  "set_digest": "fa493148a771a8457a967817e92b3883f397dd7c576d9a154754036888e93d98",
+  "vk_ids": [257, 258, 259, 273, 513, 514, 515, 516, 769, 770, 771],
+  "binaries": {
+    "linux-x64": { "sha256": "eb860b87c9b3968a9cff0ad891a378e5c6aeb4a762a7f8d8225b40dda11022ca", "bytes": 651168 },
+    "darwin-arm64": { "sha256": "03c95ad2e055895724f537aa7bcc6b4621079a6d0197784c4ec7038536e5b92d", "bytes": 534000 }
+  }
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Redacted REST relayer node API socket (nginx only)
+
+# The node's only listener: a Unix socket that systemd creates and holds from
+# its start, handed to redacted-node@%i.service as its listening descriptor. No
+# TCP port exists, so no local account can take the upstream over while the
+# node is down or starting, and only root, the service and nginx (a member of
+# the redacted-node-api group) can connect to it.
+[Socket]
+ListenStream=/run/redacted-node/api.sock
+SocketUser=redacted-node
+SocketGroup=redacted-node-api
+SocketMode=0660
+DirectoryMode=0755
+Accept=no
+
+[Install]
+WantedBy=sockets.target

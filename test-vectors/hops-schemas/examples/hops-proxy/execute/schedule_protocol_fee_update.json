@@ -1,0 +1,15 @@
+{
+  "schedule_protocol_fee_update": {
+    "activation_height": 1000300,
+    "fee_discounts": [
+      {
+        "bps": 1,
+        "target": {
+          "contract": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3"
+        }
+      }
+    ],
+    "protocol_fee_bps": 1,
+    "withdraw_fee_bps": 1
+  }
+}

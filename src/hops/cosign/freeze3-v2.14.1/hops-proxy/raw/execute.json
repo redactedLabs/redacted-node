@@ -1,0 +1,6323 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExecuteMsg",
+  "oneOf": [
+    {
+      "description": "Anyone, with exactly one coin attached. Not in Alarm or Bunker-P, nor while the emergency exit is open (E-2: also refused for a depositor never seen before while node mimir `pause_registrations`, \"pause new private accounts\", is on).",
+      "type": "object",
+      "required": [
+        "deposit"
+      ],
+      "properties": {
+        "deposit": {
+          "type": "object",
+          "required": [
+            "attestation",
+            "inner"
+          ],
+          "properties": {
+            "attestation": {
+              "$ref": "#/definitions/NodeAttestation"
+            },
+            "inner": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone; at most 20. Errata E-52: `kind` names one queue (deposits or third-party returns); without it both are served, the starting queue alternating with the block's parity.",
+      "type": "object",
+      "required": [
+        "admit_deposits"
+      ],
+      "properties": {
+        "admit_deposits": {
+          "type": "object",
+          "required": [
+            "limit"
+          ],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/PendingKind"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "An active node (operator or linked relayer) with its `attest_vk` (§7.2 row 6).",
+      "type": "object",
+      "required": [
+        "reject_pending_deposit"
+      ],
+      "properties": {
+        "reject_pending_deposit": {
+          "type": "object",
+          "required": [
+            "auth",
+            "id",
+            "reason"
+          ],
+          "properties": {
+            "auth": {
+              "$ref": "#/definitions/NodeAuth"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "The depositor; deposits only.",
+      "type": "object",
+      "required": [
+        "cancel_pending_deposit"
+      ],
+      "properties": {
+        "cancel_pending_deposit": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Errata E-90: anyone, with an active node's own-return admission leaf over the pending third-party return entry `id` (its account, entry id, inner, denomination and amount): the entry is the account's own money queued as new money, and it enters the Reserve at once, with no pause, cap, incident wait or Alarm (I5), exactly as an own-funds return would have. Refused for a deposit entry (`NotPendingReturn`), an entry no longer pending (`PendingDepositNotFound`), another entry's or another leaf's attestation (`InvalidAttestation`), an inactive node or an open emergency exit (`AttestationNodeInactive`), with the own-funds fast path off (`OwnFundsPathClosed`) and in Bunker-P (`ReturnsOffInBunkerP`). Not in the rescue build.",
+      "type": "object",
+      "required": [
+        "admit_own_return"
+      ],
+      "properties": {
+        "admit_own_return": {
+          "type": "object",
+          "required": [
+            "attestation",
+            "id"
+          ],
+          "properties": {
+            "attestation": {
+              "$ref": "#/definitions/NodeAttestation"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, any mode.",
+      "type": "object",
+      "required": [
+        "header_commit"
+      ],
+      "properties": {
+        "header_commit": {
+          "type": "object",
+          "required": [
+            "commitment"
+          ],
+          "properties": {
+            "commitment": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, any mode, in a later block than the commitment.",
+      "type": "object",
+      "required": [
+        "header_reveal"
+      ],
+      "properties": {
+        "header_reveal": {
+          "type": "object",
+          "required": [
+            "g",
+            "hd",
+            "rd",
+            "rules",
+            "salt",
+            "tau",
+            "v"
+          ],
+          "properties": {
+            "g": {
+              "type": "string"
+            },
+            "hd": {
+              "type": "string"
+            },
+            "rd": {
+              "type": "string"
+            },
+            "rules": {
+              "type": "string"
+            },
+            "salt": {
+              "type": "string"
+            },
+            "tau": {
+              "type": "string"
+            },
+            "v": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "FAST1 (one nullifier) or FAST2 (two). Node; anyone while the emergency exit is open; anyone on the forced lane (`home_only`, `relayer: None`, every nullifier locked ≥ 14,400 blocks).",
+      "type": "object",
+      "required": [
+        "withdraw"
+      ],
+      "properties": {
+        "withdraw": {
+          "type": "object",
+          "required": [
+            "amount",
+            "cm_out",
+            "denom",
+            "expiry_height",
+            "hc",
+            "home_only",
+            "nullifiers",
+            "recipient",
+            "root"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "cm_out": {
+              "type": "string"
+            },
+            "denom": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "fee_authorization": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FeeAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hc": {
+              "type": "string"
+            },
+            "home_only": {
+              "type": "boolean"
+            },
+            "nullifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "recipient": {
+              "type": "string"
+            },
+            "relayer": {
+              "description": "The bound node operator; `None` = any permitted sender.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "root": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Fund a Spending account (FAST1 or FAST2), creating it in the same transaction with `create` (attach exactly `account_creation_fee` then; errata E-75: with the safe key's proof of possession `create.pop_safe`; errata E-77 (2): row 26f, which names this fund's nullifiers, so no other note can use a copy of it). Free of protocol fees.",
+      "type": "object",
+      "required": [
+        "fund"
+      ],
+      "properties": {
+        "fund": {
+          "type": "object",
+          "required": [
+            "account",
+            "amount",
+            "cm_out",
+            "denom",
+            "expiry_height",
+            "hc",
+            "nullifiers",
+            "root"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "cm_out": {
+              "type": "string"
+            },
+            "consent": {
+              "description": "Errata E-51: the account owner's consent to a funding without `create`: required under `account_funding = signed`, optional (and verified when present) under `open`, refused with `create` and under `create_only` (where no such funding is accepted at all).",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FundConsent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "create": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/CreateAccountParams"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "denom": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "hc": {
+              "type": "string"
+            },
+            "nullifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "relayer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "root": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "FAST2 with amount 0 and the asset hidden.",
+      "type": "object",
+      "required": [
+        "merge"
+      ],
+      "properties": {
+        "merge": {
+          "type": "object",
+          "required": [
+            "cm_out",
+            "expiry_height",
+            "hc",
+            "nullifiers",
+            "root"
+          ],
+          "properties": {
+            "cm_out": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "hc": {
+              "type": "string"
+            },
+            "nullifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "relayer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "root": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "SLOW1: the phrase-only delayed request.",
+      "type": "object",
+      "required": [
+        "slow_request"
+      ],
+      "properties": {
+        "slow_request": {
+          "type": "object",
+          "required": [
+            "amount",
+            "cm_out",
+            "denom",
+            "expiry_height",
+            "hd",
+            "nullifier",
+            "recipient",
+            "root",
+            "slow_class",
+            "v"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "cm_out": {
+              "type": "string"
+            },
+            "consent": {
+              "description": "Errata E-51: as `fund`'s, when the recipient is a registered Spending account; refused for any other recipient.",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FundConsent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "denom": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "fee_authorization": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FeeAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hd": {
+              "type": "string"
+            },
+            "nullifier": {
+              "type": "string"
+            },
+            "recipient": {
+              "type": "string"
+            },
+            "relayer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "root": {
+              "type": "string"
+            },
+            "slow_class": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "v": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the request's release height.",
+      "type": "object",
+      "required": [
+        "slow_release"
+      ],
+      "properties": {
+        "slow_release": {
+          "type": "object",
+          "required": [
+            "nullifier"
+          ],
+          "properties": {
+            "nullifier": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, signed by the request's veto key `V` (§7.2 row 20).",
+      "type": "object",
+      "required": [
+        "veto"
+      ],
+      "properties": {
+        "veto": {
+          "type": "object",
+          "required": [
+            "action",
+            "expiry_height",
+            "nullifier",
+            "signature"
+          ],
+          "properties": {
+            "action": {
+              "$ref": "#/definitions/VetoAction"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "nullifier": {
+              "type": "string"
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone; at most 30 items.",
+      "type": "object",
+      "required": [
+        "queue_release"
+      ],
+      "properties": {
+        "queue_release": {
+          "type": "object",
+          "required": [
+            "denom",
+            "limit"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone (home wins): `salt` is `lsalt` for a Fast item, `hsalt` for a Slow item. Errata E-24: also a parked item, and any item in the rescue build, however much it was paid. Errata E-29: in Bunker-K `proof` is required and the item goes to rescue if one is set; errata E-35: there also an item that started paying, to rescue only.",
+      "type": "object",
+      "required": [
+        "queue_redirect_home"
+      ],
+      "properties": {
+        "queue_redirect_home": {
+          "type": "object",
+          "required": [
+            "home",
+            "id",
+            "salt"
+          ],
+          "properties": {
+            "home": {
+              "type": "string"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "proof": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/DestinationProof"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "salt": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "An active node with `node_auth` (5 free per 14,400 blocks), or anyone attaching the bond.",
+      "type": "object",
+      "required": [
+        "challenge"
+      ],
+      "properties": {
+        "challenge": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "node_auth": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeAuth"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone: the item's statement and public inputs at its second-proof key (`second_vk_ids`), verified by the relay transaction's `verify` (errata E-20), as `withdraw`'s proof. Not on an item already proven or audit-only (`ItemFrozen`, errata E-75).",
+      "type": "object",
+      "required": [
+        "prove_second"
+      ],
+      "properties": {
+        "prove_second": {
+          "type": "object",
+          "required": [
+            "id",
+            "public_inputs"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "public_inputs": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, 43,200 blocks after a challenge without a valid second proof.",
+      "type": "object",
+      "required": [
+        "expire_challenge"
+      ],
+      "properties": {
+        "expire_challenge": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone: pays an audit-only item, any item in Bunker-P, or (errata E-1) any item eligible for at least 14,400 blocks, through the lineage audit of its spent notes.",
+      "type": "object",
+      "required": [
+        "queue_audit_release"
+      ],
+      "properties": {
+        "queue_audit_release": {
+          "type": "object",
+          "required": [
+            "ancestry",
+            "change",
+            "id",
+            "opening",
+            "spent"
+          ],
+          "properties": {
+            "ancestry": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            },
+            "change": {
+              "$ref": "#/definitions/NoteOpening"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "opening": {
+              "$ref": "#/definitions/OwnerOpening"
+            },
+            "spent": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Errata E-9: any sender, every mode, proof-free. Audits `notes` (at most 32, oldest first) under one owner opening: each note's parents must be roots, already audited, or earlier in `notes`; `ancestry` (at most 32) carries the openings of already-audited parents. Every note that passes is recorded in `lineage_ok`, so a change chain of any length can later exit or be audit-released in chunks.",
+      "type": "object",
+      "required": [
+        "lineage_audit"
+      ],
+      "properties": {
+        "lineage_audit": {
+          "type": "object",
+          "required": [
+            "ancestry",
+            "notes",
+            "opening"
+          ],
+          "properties": {
+            "ancestry": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            },
+            "opening": {
+              "$ref": "#/definitions/OwnerOpening"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Any sender, every mode; 1 to 64 nullifiers. Starts the forced-lane clock. Errata E-67: the sender's lock is its authorization of exits that pay it: in Normal and Alarm `exit_reveal` pays an address only if that address locked each exited note (or sends the reveal itself). In Bunker-K, Bunker-P and the rescue build the destination is rescue if set, else home, and no lock is needed.",
+      "type": "object",
+      "required": [
+        "exit_lock"
+      ],
+      "properties": {
+        "exit_lock": {
+          "type": "object",
+          "required": [
+            "nullifiers"
+          ],
+          "properties": {
+            "hsalt": {
+              "description": "Errata E-67 (v2.8, review F1, E-31's \"rescue wins\"): the `hsalt` of the notes' owner opening, sent by the owner's rescue wallet. It pins each nullifier to rescue: from the next block on, outside Bunker-K, Bunker-P and the rescue build, `exit_reveal` refuses to pay home for a note whose opening's `Rd` is `C_rd(addr32(sender) ‖ hsalt)` (`DestinationPinned`), so only the note's own rescue can pin it; a pin never moves or expires. It publishes `hsalt` (as the exit to rescue that follows does).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nullifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "to": {
+              "description": "Errata E-29, E-34: the destination the sender locks for (`home`, `rescue`). Since errata E-67 (freeze 3 v2.8) it records nothing (the payee's own lock decides; the pins of E-29 and E-31a are gone) and is echoed in the `hops_exit_lock` event.",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Destination"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "The one-phase proof-free exit to home or rescue. Errata E-67: in Normal and Alarm (the emergency exit included) `address` must have locked each exited note itself, or send this message (`ExitNotAuthorized`), and home is refused for a note its rescue pinned in an earlier block (`exit_lock` with `hsalt`, `DestinationPinned`).",
+      "type": "object",
+      "required": [
+        "exit_reveal"
+      ],
+      "properties": {
+        "exit_reveal": {
+          "type": "object",
+          "required": [
+            "address",
+            "ancestry",
+            "notes",
+            "opening",
+            "to"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "ancestry": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NoteOpening"
+              }
+            },
+            "opening": {
+              "$ref": "#/definitions/OwnerOpening"
+            },
+            "to": {
+              "$ref": "#/definitions/Destination"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, only while Bunker-P or Bunker-K is set; at most 5,000 bps; once per denomination.",
+      "type": "object",
+      "required": [
+        "set_holdback"
+      ],
+      "properties": {
+        "set_holdback": {
+          "type": "object",
+          "required": [
+            "bps",
+            "denom"
+          ],
+          "properties": {
+            "bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the holdback's set height + 432,000.",
+      "type": "object",
+      "required": [
+        "finalize_holdback"
+      ],
+      "properties": {
+        "finalize_holdback": {
+          "type": "object",
+          "required": [
+            "denom"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, after finalize; pays `address`'s share once.",
+      "type": "object",
+      "required": [
+        "claim_holdback"
+      ],
+      "properties": {
+        "claim_holdback": {
+          "type": "object",
+          "required": [
+            "address",
+            "denom"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Node (anyone while the emergency exit is open); attach exactly `account_creation_fee`. E-2: refused while node mimir `pause_registrations` is on. Errata E-75 (finding 01 of Rujira's review): `params.pop_safe` must verify under `params.safe_vk` (`InvalidSignature`).",
+      "type": "object",
+      "required": [
+        "create_account"
+      ],
+      "properties": {
+        "create_account": {
+          "type": "object",
+          "required": [
+            "params"
+          ],
+          "properties": {
+            "params": {
+              "$ref": "#/definitions/CreateAccountParams"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "account_call"
+      ],
+      "properties": {
+        "account_call": {
+          "type": "object",
+          "required": [
+            "account",
+            "calls",
+            "expiry_height",
+            "key",
+            "nonce",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "calls": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Call"
+              }
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "fee_authorization": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FeeAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "relayer_fee": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Coin"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "return"
+      ],
+      "properties": {
+        "return": {
+          "type": "object",
+          "required": [
+            "account",
+            "auth",
+            "expiry_height",
+            "nonce",
+            "slots"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "attestation": {
+              "description": "An active node's own-funds leaf (§7.3): own money, no gate (I5); or (errata E-52) its screened-return leaf: third-party money that waits `return_delay_blocks`. Without a leaf the slots wait `max(return_delay_blocks, admission_delay_blocks)` and are refused when that is 0. Errata E-89: node mimir `return_delay` and `deposit_delay` in force replace those windows (incident mode on top); the refusal is judged on the waits in force.",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeAttestation"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "auth": {
+              "$ref": "#/definitions/ReturnAuth"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "slots": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SlotReturn"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "The account's `return_to_proxy` callback, one per returned coin.",
+      "type": "object",
+      "required": [
+        "receive_return"
+      ],
+      "properties": {
+        "receive_return": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "set_standing_order"
+      ],
+      "properties": {
+        "set_standing_order": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "key",
+            "max_returns",
+            "min_amounts",
+            "nonce",
+            "order_expiry_height",
+            "order_id",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "max_returns": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "min_amounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "order_expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "order_id": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "revoke_standing_order"
+      ],
+      "properties": {
+        "revoke_standing_order": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "key",
+            "nonce",
+            "order_id",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "order_id": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Full key only.",
+      "type": "object",
+      "required": [
+        "refresh_slots"
+      ],
+      "properties": {
+        "refresh_slots": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "nonce",
+            "signature",
+            "slot_count",
+            "slot_root"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            },
+            "slot_count": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "slot_root": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "policy_update"
+      ],
+      "properties": {
+        "policy_update": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "key",
+            "nonce",
+            "ops",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "ops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PolicyOp"
+              }
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "policy_veto"
+      ],
+      "properties": {
+        "policy_veto": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "key",
+            "nonce",
+            "pending_id",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "pending_id": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone: apply the account's pending changes whose effective height has passed.",
+      "type": "object",
+      "required": [
+        "apply_pending"
+      ],
+      "properties": {
+        "apply_pending": {
+          "type": "object",
+          "required": [
+            "account"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Any sender (errata E-30, as `exit_lock`): the owner's signed start of the forced sweep's `N_FORCED` clock, by the full or the safe key over `hops/v1/sig/sweep-request` with the account nonce (raised) and an expiry; `sweep_home` by anyone once it is old enough. A client keeps relaying it through a node or a fresh address: sent from the owner's own L1 address it links that address to the account.",
+      "type": "object",
+      "required": [
+        "sweep_home_request"
+      ],
+      "properties": {
+        "sweep_home_request": {
+          "type": "object",
+          "required": [
+            "account",
+            "expiry_height",
+            "key",
+            "nonce",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "To Home: `Dst = C_dst(C_hd(addr32(address) ‖ hsalt) ‖ other)`; to Rescue: `Dst = C_dst(other ‖ C_rd(addr32(address) ‖ hsalt))`; `C_ad(Dst ‖ dest_salt) = dest_commit`.",
+      "type": "object",
+      "required": [
+        "sweep_home"
+      ],
+      "properties": {
+        "sweep_home": {
+          "type": "object",
+          "required": [
+            "account",
+            "address",
+            "dest_salt",
+            "expiry_height",
+            "hsalt",
+            "key",
+            "nonce",
+            "other",
+            "signature",
+            "to"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "dest_salt": {
+              "type": "string"
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "hsalt": {
+              "type": "string"
+            },
+            "key": {
+              "$ref": "#/definitions/KeyKind"
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "other": {
+              "type": "string"
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            },
+            "to": {
+              "$ref": "#/definitions/Destination"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "agent_execute"
+      ],
+      "properties": {
+        "agent_execute": {
+          "type": "object",
+          "required": [
+            "account",
+            "calls",
+            "delegation_id",
+            "expiry_height",
+            "nonce",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "calls": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Call"
+              }
+            },
+            "delegation_id": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "expiry_height": {
+              "description": "At most 600 blocks ahead.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "fee_authorization": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FeeAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "relayer_fee": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Coin"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "agent_revoke_self"
+      ],
+      "properties": {
+        "agent_revoke_self": {
+          "type": "object",
+          "required": [
+            "account",
+            "delegation_id",
+            "expiry_height",
+            "nonce",
+            "signature"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "delegation_id": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "nonce": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "signature": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "node"
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/definitions/NodeMsg"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "The guardian address, with the k-of-n co-signature (§7.2 row 21).",
+      "type": "object",
+      "required": [
+        "guardian"
+      ],
+      "properties": {
+        "guardian": {
+          "type": "object",
+          "required": [
+            "action",
+            "cosign"
+          ],
+          "properties": {
+            "action": {
+              "$ref": "#/definitions/GuardianAction"
+            },
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: set and arm the guardian, or remove it.",
+      "type": "object",
+      "required": [
+        "set_guardian"
+      ],
+      "properties": {
+        "set_guardian": {
+          "type": "object",
+          "properties": {
+            "config": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/GuardianConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: end the guardian's deposit pause early.",
+      "type": "object",
+      "required": [
+        "guardian_unpause"
+      ],
+      "properties": {
+        "guardian_unpause": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: end the guardian's incident mode early.",
+      "type": "object",
+      "required": [
+        "guardian_end_incident"
+      ],
+      "properties": {
+        "guardian_end_incident": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: Alarm source 3 on or off.",
+      "type": "object",
+      "required": [
+        "dao_alarm"
+      ],
+      "properties": {
+        "dao_alarm": {
+          "type": "object",
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: the nodes may activate Alarm twice again.",
+      "type": "object",
+      "required": [
+        "reset_node_alarm"
+      ],
+      "properties": {
+        "reset_node_alarm": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: new lane values. Raising a value or lowering Δq: at least 14,400 blocks of notice; lowering a value or raising Δq (errata E-1): at least 43,200, applying only to requests made after the change. Never below the code floors.",
+      "type": "object",
+      "required": [
+        "schedule_lane_update"
+      ],
+      "properties": {
+        "schedule_lane_update": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "params"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "params": {
+              "$ref": "#/definitions/LaneParams"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO.",
+      "type": "object",
+      "required": [
+        "cancel_lane_update"
+      ],
+      "properties": {
+        "cancel_lane_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the activation height.",
+      "type": "object",
+      "required": [
+        "apply_lane_update"
+      ],
+      "properties": {
+        "apply_lane_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, immediate: only a lower `watch_bps` (more items watched). Every other lowering needs the notice of `schedule_lane_update` (errata E-1).",
+      "type": "object",
+      "required": [
+        "lower_lanes"
+      ],
+      "properties": {
+        "lower_lanes": {
+          "type": "object",
+          "required": [
+            "params"
+          ],
+          "properties": {
+            "params": {
+              "$ref": "#/definitions/LaneParams"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: add a denomination or raise its ceiling or floors (14,400 blocks of notice), or lower a floor (errata E-1: 43,200, new requests only). Errata E-84: `*` is the default class; a denomination without an entry compares with the class's values.",
+      "type": "object",
+      "required": [
+        "schedule_denom_update"
+      ],
+      "properties": {
+        "schedule_denom_update": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "config"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "config": {
+              "$ref": "#/definitions/DenomConfig"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "cancel_denom_update"
+      ],
+      "properties": {
+        "cancel_denom_update": {
+          "type": "object",
+          "required": [
+            "denom"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the activation height.",
+      "type": "object",
+      "required": [
+        "apply_denom_update"
+      ],
+      "properties": {
+        "apply_denom_update": {
+          "type": "object",
+          "required": [
+            "denom"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, immediate: disable, lower the ceiling, raise `min_deposit`, lower `floors.watch`. Errata E-84: also of the default class `*`, and of a denomination of the class (which then gets an entry of its own).",
+      "type": "object",
+      "required": [
+        "lower_denom"
+      ],
+      "properties": {
+        "lower_denom": {
+          "type": "object",
+          "required": [
+            "config"
+          ],
+          "properties": {
+            "config": {
+              "$ref": "#/definitions/DenomConfig"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: the challenge bond, 10 to 1,000 RUNE.",
+      "type": "object",
+      "required": [
+        "set_challenge_params"
+      ],
+      "properties": {
+        "set_challenge_params": {
+          "type": "object",
+          "required": [
+            "bond"
+          ],
+          "properties": {
+            "bond": {
+              "$ref": "#/definitions/Coin"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: add safe-key close variants (contract address or code id, top-level variant), with at least 14,400 blocks of notice.",
+      "type": "object",
+      "required": [
+        "schedule_close_variants"
+      ],
+      "properties": {
+        "schedule_close_variants": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "add"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "add": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CloseVariant"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the activation height.",
+      "type": "object",
+      "required": [
+        "apply_close_variants"
+      ],
+      "properties": {
+        "apply_close_variants": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, immediate.",
+      "type": "object",
+      "required": [
+        "remove_close_variants"
+      ],
+      "properties": {
+        "remove_close_variants": {
+          "type": "object",
+          "required": [
+            "remove"
+          ],
+          "properties": {
+            "remove": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CloseVariant"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: app-integrity canaries (§12.6).",
+      "type": "object",
+      "required": [
+        "set_app_canaries"
+      ],
+      "properties": {
+        "set_app_canaries": {
+          "type": "object",
+          "required": [
+            "add",
+            "remove"
+          ],
+          "properties": {
+            "add": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AppCanary"
+              }
+            },
+            "remove": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: bounty per class.",
+      "type": "object",
+      "required": [
+        "set_canary_bounties"
+      ],
+      "properties": {
+        "set_canary_bounties": {
+          "type": "object",
+          "required": [
+            "bounties"
+          ],
+          "properties": {
+            "bounties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "$ref": "#/definitions/CanaryClass"
+                  },
+                  {
+                    "$ref": "#/definitions/Coin"
+                  }
+                ],
+                "maxItems": 2,
+                "minItems": 2
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO (or anyone), with the funds attached.",
+      "type": "object",
+      "required": [
+        "fund_canary_pool"
+      ],
+      "properties": {
+        "fund_canary_pool": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, at least 43,200 blocks ahead.",
+      "type": "object",
+      "required": [
+        "schedule_canary_withdraw"
+      ],
+      "properties": {
+        "schedule_canary_withdraw": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "coins"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "coins": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the activation height; pays the fee collector.",
+      "type": "object",
+      "required": [
+        "apply_canary_withdraw"
+      ],
+      "properties": {
+        "apply_canary_withdraw": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO (§12.3).",
+      "type": "object",
+      "required": [
+        "register_canary_note"
+      ],
+      "properties": {
+        "register_canary_note": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom",
+            "index",
+            "opening",
+            "rho"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            },
+            "index": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "opening": {
+              "$ref": "#/definitions/OwnerOpening"
+            },
+            "rho": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO (§12.3): reserves the `cm` and `inner`, never inserted.",
+      "type": "object",
+      "required": [
+        "register_absent_canary"
+      ],
+      "properties": {
+        "register_absent_canary": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom",
+            "opening",
+            "rho"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            },
+            "opening": {
+              "$ref": "#/definitions/OwnerOpening"
+            },
+            "rho": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: enable aggregation, at least 43,200 blocks ahead. `set_digest` is the aggregation verifier's `vk_set` digest (the inner keys its circuits embed). Errata E-19b: here and again at `apply_agg_verifier`, every inner key it reports must be a key of the STARK verifier in force, queried live (else `VerifierMismatch`). `agg_vk_id` is the outer key the proxy binds into every `batch_digest` and batch receipt: `3` (W-J127B), the only key this version accepts (errata E-19a; else `AggKeyNotAllowed`).",
+      "type": "object",
+      "required": [
+        "schedule_agg_verifier"
+      ],
+      "properties": {
+        "schedule_agg_verifier": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "address",
+            "agg_vk_id",
+            "set_digest"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "address": {
+              "type": "string"
+            },
+            "agg_vk_id": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "set_digest": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO.",
+      "type": "object",
+      "required": [
+        "cancel_agg_verifier"
+      ],
+      "properties": {
+        "cancel_agg_verifier": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone, at or after the activation height.",
+      "type": "object",
+      "required": [
+        "apply_agg_verifier"
+      ],
+      "properties": {
+        "apply_agg_verifier": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO (today's fee schedule): `protocol_fee_bps`, optionally `withdraw_fee_bps` and the discount table, at least 14,400 blocks ahead; applying moves `fee_policy_version`.",
+      "type": "object",
+      "required": [
+        "schedule_protocol_fee_update"
+      ],
+      "properties": {
+        "schedule_protocol_fee_update": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "protocol_fee_bps"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "fee_discounts": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/definitions/FeeDiscount"
+              }
+            },
+            "protocol_fee_bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "withdraw_fee_bps": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint16",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "cancel_protocol_fee_update"
+      ],
+      "properties": {
+        "cancel_protocol_fee_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apply_protocol_fee_update"
+      ],
+      "properties": {
+        "apply_protocol_fee_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: a higher account creation fee at once (cancels a pending lowering).",
+      "type": "object",
+      "required": [
+        "raise_account_creation_fee"
+      ],
+      "properties": {
+        "raise_account_creation_fee": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: a lower account creation fee with at least 14,400 blocks of notice.",
+      "type": "object",
+      "required": [
+        "schedule_account_creation_fee_update"
+      ],
+      "properties": {
+        "schedule_account_creation_fee_update": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "amount"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "cancel_account_creation_fee_update"
+      ],
+      "properties": {
+        "cancel_account_creation_fee_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apply_account_creation_fee_update"
+      ],
+      "properties": {
+        "apply_account_creation_fee_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: 1 to 256, immediate.",
+      "type": "object",
+      "required": [
+        "set_max_accounts_per_block"
+      ],
+      "properties": {
+        "set_max_accounts_per_block": {
+          "type": "object",
+          "required": [
+            "max_accounts_per_block"
+          ],
+          "properties": {
+            "max_accounts_per_block": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: 100 to 3,600, immediate (errata E-75).",
+      "type": "object",
+      "required": [
+        "set_max_expiry_delta"
+      ],
+      "properties": {
+        "set_max_expiry_delta": {
+          "type": "object",
+          "required": [
+            "max_expiry_delta"
+          ],
+          "properties": {
+            "max_expiry_delta": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO: the admission windows (errata E-52: `return_delay_blocks` too), the incident delay, the own-funds fast path and (errata E-51) `account_funding`, 14,400 blocks of notice both ways. Errata E-89: a window of a kind whose node mimir delay is in force is stored and applies once the nodes follow the DAO again.",
+      "type": "object",
+      "required": [
+        "schedule_admission_delay_update"
+      ],
+      "properties": {
+        "schedule_admission_delay_update": {
+          "type": "object",
+          "required": [
+            "activation_height"
+          ],
+          "properties": {
+            "account_funding": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/AccountFundingMode"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "admission_delay_blocks": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "incident_delay_blocks": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "own_funds_fast_path": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "return_delay_blocks": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "cancel_admission_delay_update"
+      ],
+      "properties": {
+        "cancel_admission_delay_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apply_admission_delay_update"
+      ],
+      "properties": {
+        "apply_admission_delay_update": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO, immediate (errata E-52): only tightens (a longer window, the fast path off, a stricter `account_funding`); loosening goes through `schedule_admission_delay_update`. Errata E-89: a window of a kind whose node mimir delay is in force is stored and applies once the nodes follow the DAO again; the DAO's immediate brakes over the nodes are the guardian's `Incident` and `PauseDeposits`.",
+      "type": "object",
+      "required": [
+        "tighten_admission"
+      ],
+      "properties": {
+        "tighten_admission": {
+          "type": "object",
+          "required": [
+            "tightening"
+          ],
+          "properties": {
+            "tightening": {
+              "$ref": "#/definitions/AdmissionTightening"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone: raises Alarm source 6 if `balance < liability + held` for the denomination.",
+      "type": "object",
+      "required": [
+        "check_solvency"
+      ],
+      "properties": {
+        "check_solvency": {
+          "type": "object",
+          "required": [
+            "denom"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone (§12).",
+      "type": "object",
+      "required": [
+        "canary_claim"
+      ],
+      "properties": {
+        "canary_claim": {
+          "$ref": "#/definitions/CanaryClaimMsg"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "An active node whose operator is every bound relayer of the batch (§10.3).",
+      "type": "object",
+      "required": [
+        "submit_batch"
+      ],
+      "properties": {
+        "submit_batch": {
+          "type": "object",
+          "required": [
+            "actions",
+            "expiry_height"
+          ],
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BatchAction"
+              }
+            },
+            "expiry_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "definitions": {
+    "AccountFundingMode": {
+      "description": "Errata E-51: whether an existing Spending account may be funded from the Reserve (`fund` without `create`, a `slow_request` to a registered account). `signed`: only with the owner's consent (`FundConsent`); `open`: by anyone, and nodes count such money as third-party money; `create_only` (the launch value): never, every funding creates its account.",
+      "type": "string",
+      "enum": [
+        "signed",
+        "open",
+        "create_only"
+      ]
+    },
+    "AdmissionTightening": {
+      "description": "`tighten_admission` (DAO, immediate; errata E-52): each field only in the tightening direction.",
+      "type": "object",
+      "properties": {
+        "account_funding": {
+          "description": "Only stricter than the current mode (`open` → `signed` → `create_only`).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AccountFundingMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "admission_delay_blocks": {
+          "description": "Only above the current value.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "own_funds_fast_path": {
+          "description": "Only `false` while the path is on.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "return_delay_blocks": {
+          "description": "Only above the current value.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Allow": {
+      "type": "object",
+      "required": [
+        "bank",
+        "thor",
+        "wasm"
+      ],
+      "properties": {
+        "bank": {
+          "description": "Bank-send recipients (sorted).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thor": {
+          "$ref": "#/definitions/ThorAllow"
+        },
+        "wasm": {
+          "description": "Allowed contracts (sorted by contract).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WasmAllow"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "AllowEntry": {
+      "description": "An allow-list entry: CE `u8(1) ‖ str(address)`, `u8(2) ‖ CE(WasmAllow)`, `u8(3) ‖ u8(thor)`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "bank"
+          ],
+          "properties": {
+            "bank": {
+              "type": "object",
+              "required": [
+                "address"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "wasm"
+          ],
+          "properties": {
+            "wasm": {
+              "$ref": "#/definitions/WasmAllow"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "thor"
+          ],
+          "properties": {
+            "thor": {
+              "type": "object",
+              "required": [
+                "thor"
+              ],
+              "properties": {
+                "thor": {
+                  "$ref": "#/definitions/ThorAllow"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AppCanary": {
+      "description": "An app-integrity canary registered by the DAO (§12.6).",
+      "type": "object",
+      "required": [
+        "tag"
+      ],
+      "properties": {
+        "account_nonce": {
+          "description": "The account's nonce at registration, for an account subject (absent for a nullifier).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "tag": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AppSubject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "nullifier"
+          ],
+          "properties": {
+            "nullifier": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "account"
+          ],
+          "properties": {
+            "account": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AttestRootRef": {
+      "description": "The attestation root an action uses: one the node registered (`node.attest_root`), or the root with its signature inline, registered by this use if it is new.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "registered"
+          ],
+          "properties": {
+            "registered": {
+              "type": "object",
+              "required": [
+                "root"
+              ],
+              "properties": {
+                "root": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "inline"
+          ],
+          "properties": {
+            "inline": {
+              "type": "object",
+              "required": [
+                "count",
+                "issue_height",
+                "root",
+                "signature"
+              ],
+              "properties": {
+                "count": {
+                  "description": "Leaves under the root, 1 to 65,536.",
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "issue_height": {
+                  "description": "`now − 600 ≤ issue_height ≤ now`.",
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "root": {
+                  "type": "string"
+                },
+                "signature": {
+                  "description": "SLH-DSA-SHA2-128s by the node's `attest_vk` over the row-1 digest (§7.2).",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/Binary"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "BatchAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "withdraw"
+          ],
+          "properties": {
+            "withdraw": {
+              "$ref": "#/definitions/WithdrawFields"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "fund"
+          ],
+          "properties": {
+            "fund": {
+              "$ref": "#/definitions/FundFields"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "merge"
+          ],
+          "properties": {
+            "merge": {
+              "$ref": "#/definitions/MergeFields"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "slow_request"
+          ],
+          "properties": {
+            "slow_request": {
+              "$ref": "#/definitions/SlowFields"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Binary": {
+      "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+      "type": "string"
+    },
+    "Bucket": {
+      "type": "object",
+      "required": [
+        "capacity",
+        "denom",
+        "refill_per_block"
+      ],
+      "properties": {
+        "capacity": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "denom": {
+          "type": "string"
+        },
+        "refill_per_block": {
+          "$ref": "#/definitions/Uint128"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Call": {
+      "description": "A call a Spending account executes (today's `Call`, byte for byte: `sub-wallet` decodes it).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "bank_send"
+          ],
+          "properties": {
+            "bank_send": {
+              "type": "object",
+              "required": [
+                "amount",
+                "to_address"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Coin"
+                  }
+                },
+                "to_address": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "wasm_execute"
+          ],
+          "properties": {
+            "wasm_execute": {
+              "type": "object",
+              "required": [
+                "contract_addr",
+                "funds",
+                "msg"
+              ],
+              "properties": {
+                "contract_addr": {
+                  "type": "string"
+                },
+                "funds": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Coin"
+                  }
+                },
+                "msg": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "thorchain_deposit"
+          ],
+          "properties": {
+            "thorchain_deposit": {
+              "type": "object",
+              "required": [
+                "amount",
+                "asset",
+                "denom",
+                "memo"
+              ],
+              "properties": {
+                "amount": {
+                  "$ref": "#/definitions/Uint128"
+                },
+                "asset": {
+                  "$ref": "#/definitions/ThorchainAsset"
+                },
+                "denom": {
+                  "type": "string"
+                },
+                "memo": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CanaryClaimMsg": {
+      "oneOf": [
+        {
+          "description": "FAST1 layout with `root = croot_index` and `ctx` binding the claimant (action 5).",
+          "type": "object",
+          "required": [
+            "soundness"
+          ],
+          "properties": {
+            "soundness": {
+              "type": "object",
+              "required": [
+                "index",
+                "level",
+                "public_inputs"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "level": {
+                  "$ref": "#/definitions/CanaryLevel"
+                },
+                "public_inputs": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "FAST1 layout at the production profile with the canary's nullifier (action 6).",
+          "type": "object",
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "object",
+              "required": [
+                "canary_id",
+                "public_inputs"
+              ],
+              "properties": {
+                "canary_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "public_inputs": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "SLH-DSA-128s over `H(\"hops/v1/canary/slh\", P ‖ str(sender))` under the canary key.",
+          "type": "object",
+          "required": [
+            "slh_forgery"
+          ],
+          "properties": {
+            "slh_forgery": {
+              "type": "object",
+              "required": [
+                "signature"
+              ],
+              "properties": {
+                "signature": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "64-byte compact secp256k1 signature over `H(\"hops/v1/canary/secp256k1-msg\", P ‖ str(sender))` under the canary key.",
+          "type": "object",
+          "required": [
+            "secp256k1_forgery"
+          ],
+          "properties": {
+            "secp256k1_forgery": {
+              "type": "object",
+              "required": [
+                "signature"
+              ],
+              "properties": {
+                "signature": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "`H(\"hops/v1/canary/ladder-commit\", str(claimant) ‖ u8(function) ‖ bytes(m1) ‖ bytes(m2))`.",
+          "type": "object",
+          "required": [
+            "ladder_commit"
+          ],
+          "properties": {
+            "ladder_commit": {
+              "type": "object",
+              "required": [
+                "commitment"
+              ],
+              "properties": {
+                "commitment": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "From the committer, in a later block: `m1 ≠ m2`, each at most 256 bytes, equal reduced digests. Errata E-29: the earliest commitment revealed within `LADDER_CONTEST_BLOCKS` of the class's first reveal wins; the first reveal raises the class's effect at once.",
+          "type": "object",
+          "required": [
+            "ladder_reveal"
+          ],
+          "properties": {
+            "ladder_reveal": {
+              "type": "object",
+              "required": [
+                "function",
+                "m1",
+                "m2"
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "#/definitions/LadderFunction"
+                },
+                "m1": {
+                  "$ref": "#/definitions/Binary"
+                },
+                "m2": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, `LADDER_CONTEST_BLOCKS` after the class's first reveal: pays the bounty to the earliest commitment revealed (errata E-29).",
+          "type": "object",
+          "required": [
+            "ladder_payout"
+          ],
+          "properties": {
+            "ladder_payout": {
+              "type": "object",
+              "required": [
+                "function"
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "#/definitions/LadderFunction"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "app_trip"
+          ],
+          "properties": {
+            "app_trip": {
+              "type": "object",
+              "required": [
+                "salt",
+                "subject",
+                "tag"
+              ],
+              "properties": {
+                "salt": {
+                  "type": "string"
+                },
+                "subject": {
+                  "$ref": "#/definitions/AppSubject"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "A valid outer proof over an impossible inner statement (§12.7).",
+          "type": "object",
+          "required": [
+            "batch"
+          ],
+          "properties": {
+            "batch": {
+              "type": "object",
+              "required": [
+                "actions",
+                "expiry_height"
+              ],
+              "properties": {
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/BatchAction"
+                  }
+                },
+                "expiry_height": {
+                  "description": "Checked as `submit_batch`'s: `now ≤ expiry_height ≤ now + max_expiry_delta`, else `Expired` (errata E-75, finding 03 of Rujira's review).",
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CanaryClass": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "sound_prod",
+            "note",
+            "ladder_sha40",
+            "ladder_sha44",
+            "ladder_sha48",
+            "ladder_blake4",
+            "ladder_blake5",
+            "ladder_blake6",
+            "slh",
+            "secp256k1",
+            "p256",
+            "batch"
+          ]
+        },
+        {
+          "description": "CAN-80 soundness canary (CAN-60 was dropped by errata E-11: its claim proves no real break).",
+          "type": "string",
+          "enum": [
+            "sound80"
+          ]
+        }
+      ]
+    },
+    "CanaryLevel": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "production",
+            "production_u"
+          ]
+        },
+        {
+          "description": "FAST1 at 0x11 (conjectured 80 bits): bounty and Alarm. CAN-60 is dropped (errata E-11).",
+          "type": "string",
+          "enum": [
+            "can80"
+          ]
+        }
+      ]
+    },
+    "ChurnParams": {
+      "type": "object",
+      "required": [
+        "churn_interval_blocks",
+        "ready_window_blocks",
+        "target_active"
+      ],
+      "properties": {
+        "churn_interval_blocks": {
+          "description": "Blocks from one churn to the next: 2,400 to 201,600; launch 14,400.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "ready_window_blocks": {
+          "description": "A node is ready while its last relay or heartbeat is at most this many blocks old: 1,200 to 14,400 and at most the interval; launch 4,800.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "target_active": {
+          "description": "Slots of the active set: 3 to 100 (`MAX_ACTIVE_NODES`); launch 21.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "CloseBody": {
+      "description": "What a safe-key close may carry inside its variant (errata E-28): the safe key comes from the phrase alone, so no close may name where value goes or what runs next.",
+      "oneOf": [
+        {
+          "description": "The variant's body is `{}`.",
+          "type": "object",
+          "required": [
+            "empty"
+          ],
+          "properties": {
+            "empty": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "The call's whole message, byte for byte: its SHA-256.",
+          "type": "object",
+          "required": [
+            "exact"
+          ],
+          "properties": {
+            "exact": {
+              "type": "object",
+              "required": [
+                "sha256"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "A JSON object whose keys are among `fields` (1 to 16, sorted, unique, `[a-z0-9_]`, at most 64 bytes, none that can name a recipient, refund, callback or hook: refused at scheduling) and whose values are strings, numbers, booleans or null (no nested object or list; errata E-37: no string that holds an address).",
+          "type": "object",
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "fields": {
+              "type": "object",
+              "required": [
+                "fields"
+              ],
+              "properties": {
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CloseVariant": {
+      "description": "A safe-key close target: a contract (`contract`) or every instance of a code (`code_id`), the top-level variant of its execute message, and (errata E-28) the bodies of that variant the safe key may send.",
+      "type": "object",
+      "required": [
+        "variant"
+      ],
+      "properties": {
+        "body": {
+          "description": "Omitted: `empty` (the strictest rule). Not read by `remove_close_variants`.",
+          "default": {
+            "empty": {}
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/CloseBody"
+            }
+          ]
+        },
+        "code_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "contract": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CoSign": {
+      "description": "A k-of-n co-signature: `signatures[i]` is by key `signers[i]` (strictly increasing key indices) over the message's digest.",
+      "type": "object",
+      "required": [
+        "expiry_height",
+        "signatures",
+        "signers"
+      ],
+      "properties": {
+        "expiry_height": {
+          "description": "`now ≤ expiry_height ≤ now + 600`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Binary"
+          }
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0.0
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Coin": {
+      "type": "object",
+      "required": [
+        "amount",
+        "denom"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "denom": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CreateAccountParams": {
+      "description": "Creation parameters, all bound into the account address (§3.10), and the safe key's proof of possession over them (errata E-75), which is not.",
+      "type": "object",
+      "required": [
+        "dest_commit",
+        "full_vk",
+        "loosen_delay",
+        "pop_safe",
+        "safe_vk",
+        "slot_count",
+        "slot_root"
+      ],
+      "properties": {
+        "dest_commit": {
+          "type": "string"
+        },
+        "full_vk": {
+          "type": "string"
+        },
+        "loosen_delay": {
+          "description": "14,400 or 43,200.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "policy": {
+          "description": "The initial owner policy (canonical form).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Policy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pop_safe": {
+          "description": "Errata E-75 (finding 01 of Rujira's review), §7.2 row 26: the SLH-DSA-128s signature by `safe_vk` over `H(\"hops/v1/sig/account-create\", P ‖ str(account) ‖ b32(salt))`, where `account` is the address these parameters derive and `salt` their `Instantiate2` salt (§3.10), which binds `deployment_id`, both keys, the slot root and count, `dest_commit`, the policy and `loosen_delay`. Nobody without the safe key's secret can register an account under it (`InvalidSignature`). Not part of the salt or the address. Errata E-77 (2), row 26f: in a `fund` the signature is over `H(\"hops/v1/sig/account-create-fund\", P ‖ str(account) ‖ b32(salt) ‖ u32(n) ‖ b32(nf_i)*)`, the fund's nullifiers in message order, so it funds only with those notes.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Binary"
+            }
+          ]
+        },
+        "safe_vk": {
+          "type": "string"
+        },
+        "slot_count": {
+          "description": "1,024.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "slot_root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DenomConfig": {
+      "type": "object",
+      "required": [
+        "ceiling",
+        "denom",
+        "enabled",
+        "floors",
+        "min_deposit"
+      ],
+      "properties": {
+        "ceiling": {
+          "description": "Liability above which new money is refused (`CeilingReached`).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Uint128"
+            }
+          ]
+        },
+        "denom": {
+          "type": "string"
+        },
+        "enabled": {
+          "description": "A disabled denomination refuses deposits and third-party returns; spends, exits and own-money returns of existing notes always work.",
+          "type": "boolean"
+        },
+        "floors": {
+          "$ref": "#/definitions/LaneFloors"
+        },
+        "min_deposit": {
+          "$ref": "#/definitions/Uint128"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Destination": {
+      "description": "Where a proof-free payout goes: digest byte 1 (home) or 2 (rescue).",
+      "type": "string",
+      "enum": [
+        "home",
+        "rescue"
+      ]
+    },
+    "DestinationProof": {
+      "description": "Errata E-29, Bunker-K: which address of the owner a payout re-targeted \"home\" goes to. The owner opening and the openings of the notes the payout spends bind `Hd`, `Rd` and `hsalt` to it; with a rescue set (`Rd ≠ C_rd(0^32 ‖ hsalt)`) the payout goes to `rescue`, which must open `Rd`.",
+      "type": "object",
+      "required": [
+        "notes",
+        "opening"
+      ],
+      "properties": {
+        "notes": {
+          "description": "The notes of the queue item's or the SLOW request's nullifiers, in their order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NoteOpening"
+          }
+        },
+        "opening": {
+          "$ref": "#/definitions/OwnerOpening"
+        },
+        "rescue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "DiscountTarget": {
+      "oneOf": [
+        {
+          "description": "`wasm_execute` to exactly this contract address.",
+          "type": "object",
+          "required": [
+            "contract"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "`wasm_execute` to any contract instantiated from this code.",
+          "type": "object",
+          "required": [
+            "code_id"
+          ],
+          "properties": {
+            "code_id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "An attached coin of exactly this denomination, in any call.",
+          "type": "object",
+          "required": [
+            "denom"
+          ],
+          "properties": {
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FeeAuthorization": {
+      "description": "Today's fee authorization (contract-k-audit-fixes): optional only while the fee-policy version is 0. When present it must name the current version, `protocol_fee_bps` and discount table, and its `protocol_fees` must equal the exact fee debits of the action (`FeeMismatch` otherwise). The proof binds the same values through `ctx` regardless.",
+      "type": "object",
+      "required": [
+        "policy_version",
+        "protocol_fee_bps"
+      ],
+      "properties": {
+        "fee_discounts": {
+          "description": "The current fee-discount table exactly as `config` returns it; omitted while empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FeeDiscount"
+          }
+        },
+        "policy_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "protocol_fee_bps": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "protocol_fees": {
+          "description": "The exact protocol-fee debits of this action, sorted by denomination (empty when none).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeeDiscount": {
+      "type": "object",
+      "required": [
+        "bps",
+        "target"
+      ],
+      "properties": {
+        "bps": {
+          "description": "The rate of a matching coin, at most `maximum_protocol_fee_bps`.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "target": {
+          "$ref": "#/definitions/DiscountTarget"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FundConsent": {
+      "description": "Errata E-51: the owner's consent to a funding of an existing Spending account (`fund` without `create`, or a `slow_request` whose recipient is a registered account): the account's full or safe key over the fund-consent digest (§7.2 row 25), bound to the account's `funding_nonce`.",
+      "type": "object",
+      "required": [
+        "key",
+        "nonce",
+        "signature"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/KeyKind"
+        },
+        "nonce": {
+          "description": "Must equal the account's `funding_nonce`; an accepted consent raises it by one (I10).",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "signature": {
+          "$ref": "#/definitions/Binary"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FundFields": {
+      "description": "The fields of `fund` without `proof`.",
+      "type": "object",
+      "required": [
+        "account",
+        "amount",
+        "cm_out",
+        "denom",
+        "expiry_height",
+        "hc",
+        "nullifiers",
+        "root"
+      ],
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "cm_out": {
+          "type": "string"
+        },
+        "consent": {
+          "description": "Errata E-51: the account owner's consent (required without `create` under `account_funding = signed`, optional under `open`; refused with `create`).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FundConsent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "create": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CreateAccountParams"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "denom": {
+          "type": "string"
+        },
+        "expiry_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "hc": {
+          "type": "string"
+        },
+        "nullifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relayer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GuardianAction": {
+      "description": "Digest byte: 1 Alarm, 2 PauseDeposits, 3 Incident, 4 EndPause, 5 EndIncident.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "alarm"
+          ],
+          "properties": {
+            "alarm": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "1 to 43,200 blocks.",
+          "type": "object",
+          "required": [
+            "pause_deposits"
+          ],
+          "properties": {
+            "pause_deposits": {
+              "type": "object",
+              "required": [
+                "blocks"
+              ],
+              "properties": {
+                "blocks": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "1 to 43,200 blocks.",
+          "type": "object",
+          "required": [
+            "incident"
+          ],
+          "properties": {
+            "incident": {
+              "type": "object",
+              "required": [
+                "blocks"
+              ],
+              "properties": {
+                "blocks": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "end_pause"
+          ],
+          "properties": {
+            "end_pause": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "end_incident"
+          ],
+          "properties": {
+            "end_incident": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "GuardianConfig": {
+      "type": "object",
+      "required": [
+        "address",
+        "keys",
+        "threshold"
+      ],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "keys": {
+          "description": "SLH-DSA-SHA2-192s keys; `2 ≤ threshold`, `threshold > n/2`, `n ≤ 10`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "threshold": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "KeyKind": {
+      "description": "Which account key signs: digest byte 1 (full key, `S` and `d`) or 2 (safe key, `S` only).",
+      "type": "string",
+      "enum": [
+        "full",
+        "safe"
+      ]
+    },
+    "LadderFunction": {
+      "description": "u8 codes 1..6 in this order.",
+      "type": "string",
+      "enum": [
+        "sha256_steps40",
+        "sha256_steps44",
+        "sha256_steps48",
+        "blake2s_rounds4",
+        "blake2s_rounds5",
+        "blake2s_rounds6"
+      ]
+    },
+    "LaneFloors": {
+      "description": "Absolute minimums of the lane values of one denomination, in base units (§6.4). Errata E-1: every floor except `watch` is at least 1.",
+      "type": "object",
+      "required": [
+        "epoch_burst",
+        "instant_cap",
+        "instant_max",
+        "instant_rate",
+        "queue_cap",
+        "queue_rate",
+        "watch"
+      ],
+      "properties": {
+        "epoch_burst": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "instant_cap": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "instant_max": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "instant_rate": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "queue_cap": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "queue_rate": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "watch": {
+          "$ref": "#/definitions/Uint128"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaneParams": {
+      "description": "Lane values in basis points of the denomination's liability (§6.4). Errata E-1: each value has a hard floor in code (`lanes::MIN_*`), lowering goes through the full notice and applies only to requests made after the change.",
+      "type": "object",
+      "required": [
+        "epoch_burst_bps",
+        "instant_cap_bps",
+        "instant_max_bps",
+        "instant_rate_bps",
+        "queue_cap_bps",
+        "queue_delay_blocks",
+        "queue_rate_bps",
+        "watch_bps"
+      ],
+      "properties": {
+        "epoch_burst_bps": {
+          "description": "θe: instant payouts per 600-block epoch (default 150).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "instant_cap_bps": {
+          "description": "Ci: instant bucket capacity (default 600).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "instant_max_bps": {
+          "description": "I: largest request paid at once (default 200).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "instant_rate_bps": {
+          "description": "ri: instant bucket refill per 14,400 blocks (default 300).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "queue_cap_bps": {
+          "description": "Cq: queue bucket capacity (default 1,000).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "queue_delay_blocks": {
+          "description": "Δq: blocks before a queued item is eligible (default 7,200).",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "queue_rate_bps": {
+          "description": "rq: queue bucket refill per 14,400 blocks (default 500). `ri + rq ≤ 1,200` always.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "watch_bps": {
+          "description": "V2: queued items above this are watched (§11; default 100).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "MergeFields": {
+      "description": "The fields of `merge` without `proof`.",
+      "type": "object",
+      "required": [
+        "cm_out",
+        "expiry_height",
+        "hc",
+        "nullifiers",
+        "root"
+      ],
+      "properties": {
+        "cm_out": {
+          "type": "string"
+        },
+        "expiry_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "hc": {
+          "type": "string"
+        },
+        "nullifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relayer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MimirKey": {
+      "oneOf": [
+        {
+          "description": "0 or 1: refuse new deposits and third-party returns; hold admission.",
+          "type": "string",
+          "enum": [
+            "pause_deposits"
+          ]
+        },
+        {
+          "description": "0 or 1: refuse degraded deposit attestations.",
+          "type": "string",
+          "enum": [
+            "strict_screening"
+          ]
+        },
+        {
+          "description": "0, or 1 to 10,000 deposits and third-party returns per 600 blocks.",
+          "type": "string",
+          "enum": [
+            "deposit_cap"
+          ]
+        },
+        {
+          "description": "0 or 1, \"pause new private accounts\" (errata E-2): refuse new Spending accounts and deposits from never-seen addresses; never touches existing notes, returns, withdrawals or exits.",
+          "type": "string",
+          "enum": [
+            "pause_registrations"
+          ]
+        },
+        {
+          "description": "0 or 1: new money waits at least `incident_delay_blocks`.",
+          "type": "string",
+          "enum": [
+            "incident_mode"
+          ]
+        },
+        {
+          "description": "0 to 14,400 blocks, or `FOLLOW_DAO` (errata E-89): the wait of a deposit in place of `admission_delay_blocks`, shorter or longer; incident mode stays on top.",
+          "type": "string",
+          "enum": [
+            "deposit_delay"
+          ]
+        },
+        {
+          "description": "0 to 14,400 blocks, or `FOLLOW_DAO` (errata E-89): the wait of a screened third-party return in place of `return_delay_blocks`, shorter or longer; incident mode stays on top. Own-money returns never wait.",
+          "type": "string",
+          "enum": [
+            "return_delay"
+          ]
+        }
+      ]
+    },
+    "NodeAttestation": {
+      "description": "A node attestation of one typed leaf (§7.3). The contract computes the leaf from the action.",
+      "type": "object",
+      "required": [
+        "expiry_height",
+        "leaf_index",
+        "node",
+        "path",
+        "root"
+      ],
+      "properties": {
+        "expiry_height": {
+          "description": "The leaf's expiry: `now ≤ expiry_height ≤ now + 600`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "leaf_index": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "node": {
+          "description": "The attesting node's operator address.",
+          "type": "string"
+        },
+        "path": {
+          "description": "`⌈log2(count)⌉` siblings, bottom-up (nodes `C_an`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "root": {
+          "$ref": "#/definitions/AttestRootRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NodeAuth": {
+      "description": "A node's hot-key authorization (`attest_vk`, §6.6.8): `now − 100 ≤ signed_height ≤ now`.",
+      "type": "object",
+      "required": [
+        "signature",
+        "signed_height"
+      ],
+      "properties": {
+        "signature": {
+          "$ref": "#/definitions/Binary"
+        },
+        "signed_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "NodeMsg": {
+      "oneOf": [
+        {
+          "description": "Anyone (open admission) or an invited operator (invite-only). Attach at least the minimum bond (exactly one coin of the bond denomination). `relayers` are extra submitting addresses; each becomes usable only after it sends `SetOperator` naming this operator. The node joins the active set at once if a slot is free (fewer than `target_active` members) and it passes nobody: no other node waits on standby, or, from the coming churn's due height on, fewer ready candidates of that churn rank ahead of it by stake than free slots; otherwise it waits on standby for a churn (the `state` attribute).\n\nStrict: both SLH-DSA keys with their proofs of possession: `pop_attest` by `attest_vk` (128s) and `pop_operator` by `operator_vk` (192s), each over `H(\"hops/v1/sig/node-register\", P ‖ str(operator) ‖ b32(attest_vk) ‖ bytes(operator_vk))`. An address that has set a payout never registers again (`AddressRetired`, errata E-79).",
+          "type": "object",
+          "required": [
+            "register"
+          ],
+          "properties": {
+            "register": {
+              "type": "object",
+              "required": [
+                "attest_vk",
+                "endpoint",
+                "operator_vk",
+                "pop_attest",
+                "pop_operator",
+                "relayers"
+              ],
+              "properties": {
+                "attest_vk": {
+                  "type": "string"
+                },
+                "endpoint": {
+                  "type": "string"
+                },
+                "operator_vk": {
+                  "type": "string"
+                },
+                "pop_attest": {
+                  "$ref": "#/definitions/Binary"
+                },
+                "pop_operator": {
+                  "$ref": "#/definitions/Binary"
+                },
+                "relayers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator of a registered node (status active): add to the bond, in the node's own bond denomination. A standby node that this brings back above the minimum joins the active set at once if the fill would give it a free slot now.",
+          "type": "object",
+          "required": [
+            "bond"
+          ],
+          "properties": {
+            "bond": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator of a registered node (status active): replace a key, the relayer list or the endpoint. A new key needs its proof of possession over the registration digest of the resulting key pair; `op` is by the current `operator_vk` (op_kind 1).",
+          "type": "object",
+          "required": [
+            "update"
+          ],
+          "properties": {
+            "update": {
+              "type": "object",
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "attest_vk": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "endpoint": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                },
+                "operator_vk": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pop_attest": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Binary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pop_operator": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Binary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "relayers": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Sent by a relayer address: submit for this operator (or for none). Once the operator lists it too, it relays, sends heartbeats and casts the node's reject votes on pending deposits.",
+          "type": "object",
+          "required": [
+            "set_operator"
+          ],
+          "properties": {
+            "set_operator": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator or linked relayer of an active node: liveness signal that keeps the emergency exit closed and counts the node in the reward epoch. From a standby node (registered with at least the minimum stake, outside the active set) it only keeps the node ready for the churn and away from idle eviction: it earns nothing and does not keep the exit closed. A heartbeat from one ready window before the next churn's due height on makes it a candidate of that churn: the fill reads only the candidates of the churn it runs. Strict: signed by `attest_vk` over `H(\"hops/v1/sig/node-heartbeat\", P ‖ str(node) ‖ u64(signed_height))`, the signed height above the node's last one.",
+          "type": "object",
+          "required": [
+            "heartbeat"
+          ],
+          "properties": {
+            "heartbeat": {
+              "type": "object",
+              "required": [
+                "auth"
+              ],
+              "properties": {
+                "auth": {
+                  "$ref": "#/definitions/NodeAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator: stop relaying now; the bond is claimable after unbonding (op_kind 2).",
+          "type": "object",
+          "required": [
+            "unbond"
+          ],
+          "properties": {
+            "unbond": {
+              "type": "object",
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator: withdraw a released bond after its unbonding period, and the remaining bond after unbonding or removal (op_kind 3), to its payout if it has set one, else to the operator's address.",
+          "type": "object",
+          "required": [
+            "claim"
+          ],
+          "properties": {
+            "claim": {
+              "type": "object",
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, carrying the signature of `operator`'s cold key (op_kind 8, `op_payload` = `str(payout)`): reward credit and bond go to `payout` from now on. From registration until the final bond claim, in any status. Not the proxy (`InvalidParams`), not a module account (`InvalidRecipient`). Errata E-79.",
+          "type": "object",
+          "required": [
+            "set_payout"
+          ],
+          "properties": {
+            "set_payout": {
+              "type": "object",
+              "required": [
+                "op",
+                "operator",
+                "payout"
+              ],
+              "properties": {
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "payout": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: deactivate a node permanently. Its bond enters unbonding.",
+          "type": "object",
+          "required": [
+            "remove"
+          ],
+          "properties": {
+            "remove": {
+              "type": "object",
+              "required": [
+                "operator",
+                "reason"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: take part or all of a node's remaining bond, sent to the fee collector. Possible until the bond is claimed.",
+          "type": "object",
+          "required": [
+            "slash"
+          ],
+          "properties": {
+            "slash": {
+              "type": "object",
+              "required": [
+                "amount",
+                "operator",
+                "reason"
+              ],
+              "properties": {
+                "amount": {
+                  "$ref": "#/definitions/Uint128"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: take part or all of a node's released bond (previous currency), sent to the fee collector. Possible until it is claimed.",
+          "type": "object",
+          "required": [
+            "slash_released"
+          ],
+          "properties": {
+            "slash_released": {
+              "type": "object",
+              "required": [
+                "amount",
+                "operator",
+                "reason"
+              ],
+              "properties": {
+                "amount": {
+                  "$ref": "#/definitions/Uint128"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: new minimum bond amount (same denomination), with at least 14,400 blocks of notice and at most a 10x change.",
+          "type": "object",
+          "required": [
+            "schedule_bond_update"
+          ],
+          "properties": {
+            "schedule_bond_update": {
+              "type": "object",
+              "required": [
+                "activation_height",
+                "amount"
+              ],
+              "properties": {
+                "activation_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "amount": {
+                  "$ref": "#/definitions/Uint128"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: new bond currency and minimum, with at least 14,400 blocks of notice. Bonds in the current currency keep counting for `grace_blocks` (100,800 to 1,209,600) after the apply.",
+          "type": "object",
+          "required": [
+            "schedule_bond_denom_update"
+          ],
+          "properties": {
+            "schedule_bond_denom_update": {
+              "type": "object",
+              "required": [
+                "activation_height",
+                "bond",
+                "grace_blocks"
+              ],
+              "properties": {
+                "activation_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "bond": {
+                  "$ref": "#/definitions/Coin"
+                },
+                "grace_blocks": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO.",
+          "type": "object",
+          "required": [
+            "cancel_bond_update"
+          ],
+          "properties": {
+            "cancel_bond_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, at or after the activation height.",
+          "type": "object",
+          "required": [
+            "apply_bond_update"
+          ],
+          "properties": {
+            "apply_bond_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator of a node bonded in a previous currency: attach at least the current minimum in the current currency. The node continues without a gap; its old bond is released after the unbonding period (op_kind 4).",
+          "type": "object",
+          "required": [
+            "rebond"
+          ],
+          "properties": {
+            "rebond": {
+              "type": "object",
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone: a node with active status that neither relayed nor sent a heartbeat for 201,600 blocks starts unbonding (no slash, no tombstone), freeing its active slot.",
+          "type": "object",
+          "required": [
+            "evict"
+          ],
+          "properties": {
+            "evict": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO, while admission is invite-only: allow this operator to register.",
+          "type": "object",
+          "required": [
+            "invite"
+          ],
+          "properties": {
+            "invite": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO, while admission is invite-only: withdraw an unused invitation. A registered node is not affected (removal is `Remove`).",
+          "type": "object",
+          "required": [
+            "revoke_invite"
+          ],
+          "properties": {
+            "revoke_invite": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: open admission to anyone with the minimum bond. Irreversible.",
+          "type": "object",
+          "required": [
+            "open_admission"
+          ],
+          "properties": {
+            "open_admission": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO, with the funds attached: top up the node reward pool (the stipend's source).",
+          "type": "object",
+          "required": [
+            "fund_rewards"
+          ],
+          "properties": {
+            "fund_rewards": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: return unassigned pool funds to the fee collector, only in denominations no active or pending stipend pays.",
+          "type": "object",
+          "required": [
+            "withdraw_reward_pool"
+          ],
+          "properties": {
+            "withdraw_reward_pool": {
+              "type": "object",
+              "required": [
+                "amount"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Coin"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: new fee share and stipend, with at least 14,400 blocks of notice.",
+          "type": "object",
+          "required": [
+            "schedule_reward_update"
+          ],
+          "properties": {
+            "schedule_reward_update": {
+              "type": "object",
+              "required": [
+                "activation_height",
+                "params"
+              ],
+              "properties": {
+                "activation_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "params": {
+                  "$ref": "#/definitions/RewardParams"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO.",
+          "type": "object",
+          "required": [
+            "cancel_reward_update"
+          ],
+          "properties": {
+            "cancel_reward_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, at or after the activation height.",
+          "type": "object",
+          "required": [
+            "apply_reward_update"
+          ],
+          "properties": {
+            "apply_reward_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone: pay the credited node rewards (the fee share and stipend of an operator) of the sender, or of `operator` if it has set a payout. They go to the payout; an address with node keys and no payout is refused, one without either is paid itself. Errata E-36: also in the rescue build. Errata E-79: `operator`, the rule.",
+          "type": "object",
+          "required": [
+            "claim_rewards"
+          ],
+          "properties": {
+            "claim_rewards": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: switch delegation on or off. Off only stops new delegations.",
+          "type": "object",
+          "required": [
+            "set_delegation_enabled"
+          ],
+          "properties": {
+            "set_delegation_enabled": {
+              "type": "object",
+              "required": [
+                "enabled"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator of an active node in the current bond currency: accept delegations at this commission (at most 2,000 bps). A higher commission than the current one applies after one unbonding period (op_kind 5).",
+          "type": "object",
+          "required": [
+            "open_delegation"
+          ],
+          "properties": {
+            "open_delegation": {
+              "type": "object",
+              "required": [
+                "commission_bps",
+                "op"
+              ],
+              "properties": {
+                "commission_bps": {
+                  "type": "integer",
+                  "format": "uint16",
+                  "minimum": 0.0
+                },
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator: stop accepting new delegations (op_kind 6).",
+          "type": "object",
+          "required": [
+            "close_delegation"
+          ],
+          "properties": {
+            "close_delegation": {
+              "type": "object",
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, with the bond denomination attached, while delegation is on.",
+          "type": "object",
+          "required": [
+            "delegate"
+          ],
+          "properties": {
+            "delegate": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Delegator: start unbonding `amount` (all if omitted).",
+          "type": "object",
+          "required": [
+            "undelegate"
+          ],
+          "properties": {
+            "undelegate": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Uint128"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone: pay a delegator's unbonded delegations at `operator` (due after the unbonding period) to that delegator (the sender if omitted).",
+          "type": "object",
+          "required": [
+            "claim_undelegated"
+          ],
+          "properties": {
+            "claim_undelegated": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "delegator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO, only while delegation is switched off: move a delegation into unbonding for its owner (the tokens go back to the delegator).",
+          "type": "object",
+          "required": [
+            "force_undelegate"
+          ],
+          "properties": {
+            "force_undelegate": {
+              "type": "object",
+              "required": [
+                "delegator",
+                "operator"
+              ],
+              "properties": {
+                "delegator": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Delegator: credit and pay its rewards from this node (and anything else credited to the sender), by the rule of `ClaimRewards`.",
+          "type": "object",
+          "required": [
+            "claim_delegation_rewards"
+          ],
+          "properties": {
+            "claim_delegation_rewards": {
+              "type": "object",
+              "required": [
+                "operator"
+              ],
+              "properties": {
+                "operator": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator of an active node: vote on a node-mimir switch (or withdraw the vote with `null`). Two thirds of the active nodes (at least three nodes) adopt a value (op_kind 7). Errata E-89: for `deposit_delay` and `return_delay` the value is a wait in blocks (0 included), or `FOLLOW_DAO` to follow the DAO's window again.",
+          "type": "object",
+          "required": [
+            "mimir_vote"
+          ],
+          "properties": {
+            "mimir_vote": {
+              "type": "object",
+              "required": [
+                "key",
+                "op"
+              ],
+              "properties": {
+                "key": {
+                  "$ref": "#/definitions/MimirKey"
+                },
+                "op": {
+                  "$ref": "#/definitions/OperatorAuth"
+                },
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone: recount a mimir key.",
+          "type": "object",
+          "required": [
+            "mimir_tally"
+          ],
+          "properties": {
+            "mimir_tally": {
+              "type": "object",
+              "required": [
+                "key"
+              ],
+              "properties": {
+                "key": {
+                  "$ref": "#/definitions/MimirKey"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator or linked relayer of an active node (Strict, §6.6.8): an Alarm vote signed by `attest_vk` over `H(\"hops/v1/sig/node-alarm\", P ‖ str(node) ‖ u8(on) ‖ u64(signed_height))`. Two thirds of the active set (at least three nodes) voting `on` within 14,400 blocks raise Alarm source 2 for 14,400 blocks; the nodes alone may do this twice before the DAO resets the count.",
+          "type": "object",
+          "required": [
+            "alarm_vote"
+          ],
+          "properties": {
+            "alarm_vote": {
+              "type": "object",
+              "required": [
+                "auth",
+                "on"
+              ],
+              "properties": {
+                "auth": {
+                  "$ref": "#/definitions/NodeAuth"
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Operator or linked relayer (Strict, §7.3): register an attestation root signed by `attest_vk` over `H(\"hops/v1/sig/attest-root\", P ‖ str(node) ‖ u64(issue_height) ‖ u32(count) ‖ b32(root))`; `now − 600 ≤ issue_height ≤ now`, 1 ≤ count ≤ 65,536; at most 4 per node per block.",
+          "type": "object",
+          "required": [
+            "attest_root"
+          ],
+          "properties": {
+            "attest_root": {
+              "type": "object",
+              "required": [
+                "count",
+                "issue_height",
+                "root",
+                "signature"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "issue_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "root": {
+                  "type": "string"
+                },
+                "signature": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, at most once per `churn_interval_blocks` (D16, `churn.rs`): members below the minimum or not ready leave, the oldest and the lowest-stake member give way to waiting ready nodes, and the free slots are filled by stake. Emits the `churn` event.",
+          "type": "object",
+          "required": [
+            "churn"
+          ],
+          "properties": {
+            "churn": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO: new churn parameters (all three), with at least 14,400 blocks of notice; one pending at a time.",
+          "type": "object",
+          "required": [
+            "schedule_churn_update"
+          ],
+          "properties": {
+            "schedule_churn_update": {
+              "type": "object",
+              "required": [
+                "activation_height",
+                "params"
+              ],
+              "properties": {
+                "activation_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "params": {
+                  "$ref": "#/definitions/ChurnParams"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "DAO.",
+          "type": "object",
+          "required": [
+            "cancel_churn_update"
+          ],
+          "properties": {
+            "cancel_churn_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Anyone, at or after the activation height. A lower `target_active` cuts the active set at once (readiness judged at the activation height, whenever the apply runs).",
+          "type": "object",
+          "required": [
+            "apply_churn_update"
+          ],
+          "properties": {
+            "apply_churn_update": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "NoteOpening": {
+      "description": "One note's opening under an `OwnerOpening`.",
+      "type": "object",
+      "required": [
+        "amount",
+        "denom",
+        "index",
+        "rho"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "denom": {
+          "type": "string"
+        },
+        "index": {
+          "description": "The note's leaf index.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "rho": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OperatorAuth": {
+      "description": "A node's cold-key authorization (`operator_vk`, SLH-DSA-SHA2-192s, §6.6.8).",
+      "type": "object",
+      "required": [
+        "expiry_height",
+        "nonce",
+        "signature"
+      ],
+      "properties": {
+        "expiry_height": {
+          "description": "`now ≤ expiry_height ≤ now + 600`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "nonce": {
+          "description": "Must equal the node's `op_nonce` (`node_keys`), which starts at the height of the registration and rises with every accepted operation.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "signature": {
+          "$ref": "#/definitions/Binary"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OwnerOpening": {
+      "description": "The owner opening revealed by a proof-free exit or a queue audit (§6.6.5): everything that rebuilds `pk` and the nullifiers, never `sk`.",
+      "type": "object",
+      "required": [
+        "a",
+        "g",
+        "hd",
+        "hsalt",
+        "nk",
+        "rd",
+        "rules",
+        "v"
+      ],
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "g": {
+          "type": "string"
+        },
+        "hd": {
+          "type": "string"
+        },
+        "hsalt": {
+          "type": "string"
+        },
+        "nk": {
+          "description": "Must equal `C_nk(a ‖ 0^32)` (finding G-5: the nullifier key is bound to `pk` through `a`).",
+          "type": "string"
+        },
+        "rd": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "string"
+        },
+        "v": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PendingKind": {
+      "oneOf": [
+        {
+          "description": "A `deposit`: the source is the depositor, who may cancel.",
+          "type": "string",
+          "enum": [
+            "deposit"
+          ]
+        },
+        {
+          "description": "A third-party `return`: the source is the Spending account. No cancel.",
+          "type": "string",
+          "enum": [
+            "return"
+          ]
+        }
+      ]
+    },
+    "Policy": {
+      "description": "What an account's full key (owner policy) or an agent (delegation) may do.",
+      "type": "object",
+      "required": [
+        "allow",
+        "send",
+        "trade"
+      ],
+      "properties": {
+        "allow": {
+          "$ref": "#/definitions/Allow"
+        },
+        "max_relayer_fee": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Coin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "send": {
+          "description": "Value leaving to third parties, per denomination (sorted).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Bucket"
+          }
+        },
+        "trade": {
+          "description": "Swap and liquidity volume, per denomination (sorted).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Bucket"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PolicyOp": {
+      "description": "A policy operation (§6.6.6 table, CE tag in brackets). Tightenings apply at once with any human key; loosenings need the full key and wait the account's loosen delay.",
+      "oneOf": [
+        {
+          "description": "[1] tighten.",
+          "type": "object",
+          "required": [
+            "enable_owner_policy"
+          ],
+          "properties": {
+            "enable_owner_policy": {
+              "type": "object",
+              "required": [
+                "policy"
+              ],
+              "properties": {
+                "policy": {
+                  "$ref": "#/definitions/Policy"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[2] loosen.",
+          "type": "object",
+          "required": [
+            "disable_owner_policy"
+          ],
+          "properties": {
+            "disable_owner_policy": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[3] tighten iff capacity and refill are both ≤ the old values (absent = 0).",
+          "type": "object",
+          "required": [
+            "set_bucket"
+          ],
+          "properties": {
+            "set_bucket": {
+              "type": "object",
+              "required": [
+                "bucket",
+                "class",
+                "target"
+              ],
+              "properties": {
+                "bucket": {
+                  "$ref": "#/definitions/Bucket"
+                },
+                "class": {
+                  "$ref": "#/definitions/ValueClass"
+                },
+                "target": {
+                  "$ref": "#/definitions/PolicyTarget"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[4] tighten.",
+          "type": "object",
+          "required": [
+            "remove_bucket"
+          ],
+          "properties": {
+            "remove_bucket": {
+              "type": "object",
+              "required": [
+                "class",
+                "denom",
+                "target"
+              ],
+              "properties": {
+                "class": {
+                  "$ref": "#/definitions/ValueClass"
+                },
+                "denom": {
+                  "type": "string"
+                },
+                "target": {
+                  "$ref": "#/definitions/PolicyTarget"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[5] loosen.",
+          "type": "object",
+          "required": [
+            "add_allow"
+          ],
+          "properties": {
+            "add_allow": {
+              "type": "object",
+              "required": [
+                "entry",
+                "target"
+              ],
+              "properties": {
+                "entry": {
+                  "$ref": "#/definitions/AllowEntry"
+                },
+                "target": {
+                  "$ref": "#/definitions/PolicyTarget"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[6] tighten.",
+          "type": "object",
+          "required": [
+            "remove_allow"
+          ],
+          "properties": {
+            "remove_allow": {
+              "type": "object",
+              "required": [
+                "entry",
+                "target"
+              ],
+              "properties": {
+                "entry": {
+                  "$ref": "#/definitions/AllowEntry"
+                },
+                "target": {
+                  "$ref": "#/definitions/PolicyTarget"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[7] tighten iff a fee is set and ≤ the old one.",
+          "type": "object",
+          "required": [
+            "set_max_relayer_fee"
+          ],
+          "properties": {
+            "set_max_relayer_fee": {
+              "type": "object",
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "fee": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Coin"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "target": {
+                  "$ref": "#/definitions/PolicyTarget"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[8] loosen (D15): a delegation is a widening.",
+          "type": "object",
+          "required": [
+            "add_delegation"
+          ],
+          "properties": {
+            "add_delegation": {
+              "type": "object",
+              "required": [
+                "agent_vk",
+                "can_return",
+                "expiry_height",
+                "policy"
+              ],
+              "properties": {
+                "agent_vk": {
+                  "type": "string"
+                },
+                "can_return": {
+                  "type": "boolean"
+                },
+                "expiry_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "policy": {
+                  "$ref": "#/definitions/Policy"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[9] tighten iff earlier.",
+          "type": "object",
+          "required": [
+            "set_delegation_expiry"
+          ],
+          "properties": {
+            "set_delegation_expiry": {
+              "type": "object",
+              "required": [
+                "delegation_id",
+                "expiry_height"
+              ],
+              "properties": {
+                "delegation_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "expiry_height": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[10] true: loosen; false: tighten.",
+          "type": "object",
+          "required": [
+            "set_can_return"
+          ],
+          "properties": {
+            "set_can_return": {
+              "type": "object",
+              "required": [
+                "can_return",
+                "delegation_id"
+              ],
+              "properties": {
+                "can_return": {
+                  "type": "boolean"
+                },
+                "delegation_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[11] tighten.",
+          "type": "object",
+          "required": [
+            "revoke_delegation"
+          ],
+          "properties": {
+            "revoke_delegation": {
+              "type": "object",
+              "required": [
+                "delegation_id"
+              ],
+              "properties": {
+                "delegation_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[12] tighten: revokes every delegation.",
+          "type": "object",
+          "required": [
+            "freeze_agents"
+          ],
+          "properties": {
+            "freeze_agents": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[13] raising: tighten; lowering: loosen. 14,400 or 43,200.",
+          "type": "object",
+          "required": [
+            "set_loosen_delay"
+          ],
+          "properties": {
+            "set_loosen_delay": {
+              "type": "object",
+              "required": [
+                "blocks"
+              ],
+              "properties": {
+                "blocks": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[14] true: loosen.",
+          "type": "object",
+          "required": [
+            "set_bunker_opt_out"
+          ],
+          "properties": {
+            "set_bunker_opt_out": {
+              "type": "object",
+              "required": [
+                "opt_out"
+              ],
+              "properties": {
+                "opt_out": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "[15] Errata E-86 (D-18): record a new full key, so a lost device key never strands a position. Alone in its update. By the full key: at once (a device moves itself), and any waiting re-key is removed. By the safe key: pending for `REKEY_DELAY_BLOCKS` (the default SLOW class, 7 days), vetoable by either key (`policy_veto`), one at a time. Never the current full key or the safe key.",
+          "type": "object",
+          "required": [
+            "set_full_key"
+          ],
+          "properties": {
+            "set_full_key": {
+              "type": "object",
+              "required": [
+                "full_vk"
+              ],
+              "properties": {
+                "full_vk": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PolicyTarget": {
+      "description": "Which policy an operation targets: CE `u8(0)` owner, `u8(1) ‖ u32(id)` a delegation.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "owner"
+          ],
+          "properties": {
+            "owner": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "delegation"
+          ],
+          "properties": {
+            "delegation": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReturnAuth": {
+      "oneOf": [
+        {
+          "description": "The full or safe key over the account-return digest (§7.2 row 9).",
+          "type": "object",
+          "required": [
+            "signed"
+          ],
+          "properties": {
+            "signed": {
+              "type": "object",
+              "required": [
+                "key",
+                "signature"
+              ],
+              "properties": {
+                "key": {
+                  "$ref": "#/definitions/KeyKind"
+                },
+                "signature": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "A standing order of the account. Errata E-67: counts against the order, leaves the account nonce alone, and must leave less than the order's minimum of each returned denomination on the account (a claw-back of the free balance).",
+          "type": "object",
+          "required": [
+            "standing_order"
+          ],
+          "properties": {
+            "standing_order": {
+              "type": "object",
+              "required": [
+                "order_id"
+              ],
+              "properties": {
+                "order_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "An agent delegation with `can_return`, over the agent-return digest (row 10).",
+          "type": "object",
+          "required": [
+            "agent"
+          ],
+          "properties": {
+            "agent": {
+              "type": "object",
+              "required": [
+                "delegation_id",
+                "delegation_nonce",
+                "signature"
+              ],
+              "properties": {
+                "delegation_id": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "delegation_nonce": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "signature": {
+                  "$ref": "#/definitions/Binary"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RewardParams": {
+      "type": "object",
+      "required": [
+        "fee_share_bps"
+      ],
+      "properties": {
+        "fee_share_bps": {
+          "description": "Share of each relayed action's protocol fee credited to the relaying node, in basis points (0 to 5,000).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "stipend_per_epoch": {
+          "description": "Drawn from the reward pool once per epoch in which any node is active, and split equally among the nodes active in that epoch. Sorted by denomination, at most four coins.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SlotReturn": {
+      "description": "One slot of a return (§6.6.6).",
+      "type": "object",
+      "required": [
+        "coin",
+        "inner",
+        "k",
+        "path"
+      ],
+      "properties": {
+        "coin": {
+          "$ref": "#/definitions/Coin"
+        },
+        "inner": {
+          "type": "string"
+        },
+        "k": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "path": {
+          "description": "10 siblings, bottom-up (`C_sn`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SlowFields": {
+      "description": "The fields of `slow_request` without `proof`.",
+      "type": "object",
+      "required": [
+        "amount",
+        "cm_out",
+        "denom",
+        "expiry_height",
+        "hd",
+        "nullifier",
+        "recipient",
+        "root",
+        "slow_class",
+        "v"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "cm_out": {
+          "type": "string"
+        },
+        "consent": {
+          "description": "Errata E-51: the recipient account's consent, when the recipient is a registered Spending account (as `fund`'s; refused when the recipient is no account).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FundConsent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "denom": {
+          "type": "string"
+        },
+        "expiry_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "fee_authorization": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FeeAuthorization"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hd": {
+          "type": "string"
+        },
+        "nullifier": {
+          "type": "string"
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "relayer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": "string"
+        },
+        "slow_class": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0.0
+        },
+        "v": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ThorAllow": {
+      "description": "CE 0 (deny), 1 (swap to the account itself, at most four memo fields, D16), 2 (errata E-99, E-105, E-106: every THORChain action whose value ends at the account: the swap of 1, a RUNE liquidity add with no paired address once the account's record in that pool pairs no asset address and holds no pending asset (read on chain before the add), a liquidity withdrawal paid in RUNE, a TCY stake and unstake, a RUNEPool deposit and withdrawal, none with an affiliate; a withdrawal carries no coin).",
+      "type": "string",
+      "enum": [
+        "deny",
+        "swap_to_self",
+        "to_self"
+      ]
+    },
+    "ThorchainAsset": {
+      "description": "A THORChain asset of a `thorchain_deposit`: native (`THOR.X`), secured (`secured`, `BTC-BTC`) or, errata E-98, a synth (`synth`, `BTC/BTC`, the bank coin `btc/btc`). A trade asset (`BTC~BTC`) is no bank coin, so it has no form here. `synth` absent is false; at most one of the two is true.",
+      "type": "object",
+      "required": [
+        "chain",
+        "secured",
+        "symbol",
+        "ticker"
+      ],
+      "properties": {
+        "chain": {
+          "type": "string"
+        },
+        "secured": {
+          "type": "boolean"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "synth": {
+          "type": "boolean"
+        },
+        "ticker": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Uint128": {
+      "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+      "type": "string"
+    },
+    "ValueClass": {
+      "description": "CE 1 (send), 2 (trade).",
+      "type": "string",
+      "enum": [
+        "send",
+        "trade"
+      ]
+    },
+    "VetoAction": {
+      "description": "A veto's action (§6.6.3): digest byte 1 Cancel, 2 Home.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "cancel"
+          ],
+          "properties": {
+            "cancel": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Send the request home: `C_hd(addr32(home) ‖ hsalt)` must equal the request's `hd`. In Bunker-K (errata E-29) `proof` is required and the request goes to rescue if one is set.",
+          "type": "object",
+          "required": [
+            "home"
+          ],
+          "properties": {
+            "home": {
+              "type": "object",
+              "required": [
+                "home",
+                "hsalt"
+              ],
+              "properties": {
+                "home": {
+                  "type": "string"
+                },
+                "hsalt": {
+                  "type": "string"
+                },
+                "proof": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/DestinationProof"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "WasmAllow": {
+      "type": "object",
+      "required": [
+        "class",
+        "contract",
+        "max_funds",
+        "variants"
+      ],
+      "properties": {
+        "class": {
+          "$ref": "#/definitions/ValueClass"
+        },
+        "contract": {
+          "type": "string"
+        },
+        "max_funds": {
+          "description": "Per denomination the largest attached coin (sorted, CE coins).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "variants": {
+          "description": "Top-level variants of the execute message (sorted). Errata E-56 (4), E-77 (3): the variant's body names no address other than the account, at any depth, and a recipient-bearing key (E-37's list, in any case: `to`, `callback`, `msg`, ...) carries only the account, null, a boolean, a number, a decimal string or an object of those under plain field names; in a Trade entry no string is a forwarded message (`PolicyForbidden`). Errata E-79: the whole message has at most 8,192 bytes (`PolicyForbidden`, before any of this is read).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "WithdrawFields": {
+      "description": "The fields of `withdraw` without `proof`.",
+      "type": "object",
+      "required": [
+        "amount",
+        "cm_out",
+        "denom",
+        "expiry_height",
+        "hc",
+        "home_only",
+        "nullifiers",
+        "recipient",
+        "root"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "cm_out": {
+          "type": "string"
+        },
+        "denom": {
+          "type": "string"
+        },
+        "expiry_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "fee_authorization": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FeeAuthorization"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hc": {
+          "type": "string"
+        },
+        "home_only": {
+          "type": "boolean"
+        },
+        "nullifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "relayer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

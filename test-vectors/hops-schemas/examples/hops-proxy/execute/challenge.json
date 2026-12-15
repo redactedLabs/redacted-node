@@ -1,0 +1,9 @@
+{
+  "challenge": {
+    "id": 1,
+    "node_auth": {
+      "signature": "ZXhhbXBsZSBieXRlcw==",
+      "signed_height": 1000300
+    }
+  }
+}

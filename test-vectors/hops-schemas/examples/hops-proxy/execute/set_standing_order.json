@@ -1,0 +1,18 @@
+{
+  "set_standing_order": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "expiry_height": 1000300,
+    "key": "full",
+    "max_returns": 1,
+    "min_amounts": [
+      {
+        "amount": "1000000",
+        "denom": "rune"
+      }
+    ],
+    "nonce": 1,
+    "order_expiry_height": 1000300,
+    "order_id": 1,
+    "signature": "ZXhhbXBsZSBieXRlcw=="
+  }
+}

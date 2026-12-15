@@ -1,0 +1,20 @@
+{
+  "format": 2,
+  "description": "The DAO's own-funds contract policy (pass 14, errata E-53, decision D12). A contract's payout to a Spending account, in an action of the account's own, counts as the account's own funds only up to the market value of the own value the account put into that contract and has not had back, plus a 5 % tolerance (capped: the default for every contract, because a third party can grow another address's position inside a contract without touching its account). Only the contracts listed under selfOnly, where nobody but the position's owner can grow its claim, keep the proportional rule (own in the proportion of the account's own share of what it put in). userPriced names contracts and claim events where users set the price themselves (order books); their payouts are capped whatever any other list says. Under selfOnly a contract is named by address, or by code checksum together with the creators and admins of the deployment (a stored code may be instantiated by anyone, and a contract's admin chooses its borrowers and may migrate it), never by an event; everything an entry names must hold, and every code the contract ran from the account's first payment into it up to the payout must be listed (its code history at the payout, not its code at the tip). The SHA-256 of this file is published by the DAO (values.json OWN_FUNDS_CONTRACT_POLICY_SHA256) and pinned in the node release (own-funds-contract-policy.pin.json); an operator may only tighten it (HOPS_OWN_FUNDS_CONTRACT_POLICY_OVERLAY moves contracts from selfOnly to capped). Self-only since the decision of 18.11.: Rujira's Ghost vaults (lending), by code checksum, created by the Rujira DAO or its deployer and administered by the DAO (since 23.11.); every other contract is capped, and credit accounts and FIN never are self-only.",
+  "selfOnly": [
+    {
+      "name": "Rujira Ghost vaults",
+      "description": "rujira-ghost-vault 1.1.2 (the stored code's data_hash, read from mainnet twice with the K launch kit). A lender's claim is the receipts it holds: the vault pays out by its own books (deposits and the interest of borrowers that only its admin admits, SudoMsg SetBorrower), never by its balance, so nobody but the holder grows it while the admin is the Rujira DAO; the same code under another creator or admin is capped (the 27 vaults of 26.9.2026: creator thor1e0lmk5... or the DAO, admin the DAO, code 169 since block 26,050,280); receipts someone else sent are a bank send (foreign) and lower the own share. The receipts the vault mints for an own deposit are its payout (fundingSources.ts receiptMinter), so a withdraw with them, interest included, is own.",
+      "codeChecksums": ["677122e94bcb68ecdfae19b54ffaab7fef5611191f7d748b524afeba365aeb51"],
+      "creators": ["thor1hmfsqvr4cyh02z6le3wej0v4y7l605zlxjw022", "thor1e0lmk5juawc46jwjwd0xfz587njej7ay5fh6cd"],
+      "admins": ["thor1hmfsqvr4cyh02z6le3wej0v4y7l605zlxjw022"]
+    }
+  ],
+  "userPriced": [
+    {
+      "name": "Rujira FIN limit orders",
+      "description": "FIN names the owner of a limit order in the event it emits when it pays the filled proceeds out. Every FIN payout is capped by the default rule since pass 14; the claim event is kept so that a FIN contract listed under selfOnly by mistake stays capped for its claims. The DAO adds FIN's addresses and code checksums here when it publishes the policy (open item: the mainnet values).",
+      "claimEvent": { "type": "wasm-rujira-fin/order.withdraw", "owner": "owner" }
+    }
+  ]
+}

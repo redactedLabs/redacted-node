@@ -1,0 +1,10 @@
+[Unit]
+Description=Redacted Strict box: disk guard every 5 minutes
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

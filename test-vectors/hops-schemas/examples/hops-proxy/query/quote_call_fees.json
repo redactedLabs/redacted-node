@@ -1,0 +1,18 @@
+{
+  "quote_call_fees": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "calls": [
+      {
+        "bank_send": {
+          "amount": [
+            {
+              "amount": "1000000",
+              "denom": "rune"
+            }
+          ],
+          "to_address": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+        }
+      }
+    ]
+  }
+}

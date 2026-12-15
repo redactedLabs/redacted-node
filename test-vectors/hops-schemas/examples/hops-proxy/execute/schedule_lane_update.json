@@ -1,0 +1,15 @@
+{
+  "schedule_lane_update": {
+    "activation_height": 1000300,
+    "params": {
+      "epoch_burst_bps": 1,
+      "instant_cap_bps": 1,
+      "instant_max_bps": 1,
+      "instant_rate_bps": 1,
+      "queue_cap_bps": 1,
+      "queue_delay_blocks": 1,
+      "queue_rate_bps": 1,
+      "watch_bps": 1
+    }
+  }
+}

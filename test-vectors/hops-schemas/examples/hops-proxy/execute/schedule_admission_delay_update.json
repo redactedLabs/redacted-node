@@ -1,0 +1,10 @@
+{
+  "schedule_admission_delay_update": {
+    "account_funding": "signed",
+    "activation_height": 1000300,
+    "admission_delay_blocks": 1,
+    "incident_delay_blocks": 1,
+    "own_funds_fast_path": false,
+    "return_delay_blocks": 1
+  }
+}

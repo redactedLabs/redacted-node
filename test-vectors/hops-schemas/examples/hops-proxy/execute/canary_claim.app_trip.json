@@ -1,0 +1,11 @@
+{
+  "canary_claim": {
+    "app_trip": {
+      "salt": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+      "subject": {
+        "nullifier": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+      },
+      "tag": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+    }
+  }
+}

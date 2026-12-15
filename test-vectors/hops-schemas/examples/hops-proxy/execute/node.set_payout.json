@@ -1,0 +1,13 @@
+{
+  "node": {
+    "set_payout": {
+      "op": {
+        "expiry_height": 1000300,
+        "nonce": 1,
+        "signature": "ZXhhbXBsZSBieXRlcw=="
+      },
+      "operator": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+      "payout": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+    }
+  }
+}

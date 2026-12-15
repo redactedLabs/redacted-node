@@ -1,0 +1,9 @@
+{
+  "agent_revoke_self": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "delegation_id": 1,
+    "expiry_height": 1000300,
+    "nonce": 1,
+    "signature": "ZXhhbXBsZSBieXRlcw=="
+  }
+}

@@ -1,0 +1,224 @@
+{
+ "spec_section": "7",
+ "veto_cancel": {
+  "nf": "057321d2b3cc4612554476b52e183010f648725328114a8df5ebe75aa68fb6fd",
+  "request": "7ff0858e8cd1d41f4151956adb2c3539600a9ccdf10258d1bfbc91f19f308de4",
+  "request_is": "spend.json slow1_request pi_digest",
+  "action": 1,
+  "home": "",
+  "expiry_height": 1000600,
+  "digest": "2b9eed7af4497ce681b25f903299d8f49aadb2af6b34e4071a9e89ad76577eb8",
+  "signer": "V (keys.json veto_key)",
+  "signature_sha256": "0f49acd6306709f8e0cb0dfc3dc7413487785b54c837c5c7ddadb822a54e4460"
+ },
+ "account_call": {
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "nonce": 0,
+  "key_kind": 1,
+  "calls": "bank_send 3 RUNE to recipient",
+  "canonical_calls": "0000000100010000002b74686f72317a6b7366676766686b6d7a663535686378643275357771686472347867387337736730766a39000000010000000472756e6500000000000000000000000011e1a300",
+  "relayer_fee": null,
+  "relayer": "",
+  "fee_policy_version": 0,
+  "protocol_fee_bps": 15,
+  "protocol_fees": [
+   [
+    "rune",
+    "450000"
+   ]
+  ],
+  "expiry_height": 1000600,
+  "digest": "576281798c0e90b3515b1e9791bbcfb1af451c57dc80245a57ee051bca029600",
+  "signer": "full key (accounts.json)",
+  "signature_sha256": "d02485e0980d326777ccf3446c4a99642372be08b2302863c27dbb1bba431cb1"
+ },
+ "account_return": {
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "nonce": 0,
+  "key_kind": 2,
+  "slot": 0,
+  "digest": "0615b3a608874dfe59855244ff56f32fd503a36849c08d643e48d46ea073153b"
+ },
+ "fund_consent": {
+  "spec_row": 25,
+  "errata": "E-51, E-71 (1)",
+  "fund": {
+   "kind": 1,
+   "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+   "funding_nonce": 0,
+   "key_kind": 1,
+   "denom": "rune",
+   "amount": "3000000000",
+   "expiry_height": 1000600,
+   "nullifiers": [
+    "c51afbbb434be9d2b6e8200084321f023bc42c73afc74376a44ae99612855fee"
+   ],
+   "digest": "243831af75b8cbbe046d250224f47888f8d3401c7af423d63e9f65d3301479ab",
+   "signer": "full key (accounts.json)",
+   "signature_sha256": "a0b203c5a672ca243892e5caa56dbeb1fe4b4a6efbb5c06821bb8c447c54cda6"
+  },
+  "slow_request": {
+   "kind": 2,
+   "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+   "funding_nonce": 1,
+   "key_kind": 2,
+   "denom": "rune",
+   "amount": "400000000",
+   "expiry_height": 1000600,
+   "nullifiers": [
+    "057321d2b3cc4612554476b52e183010f648725328114a8df5ebe75aa68fb6fd"
+   ],
+   "digest": "7ea856b7be5902e6a5d52e90a17d2da4b2c4b1949edee86b08a97727e9f5be8e",
+   "signer": "safe key (accounts.json)",
+   "signature_sha256": "9d4fa3fd6f18d49217b9a1ab258e314d21b796a9f0bd2c37f7df9e66b6756aa7"
+  }
+ },
+ "account_create": {
+  "spec_row": 26,
+  "errata": "E-75, E-77 (2)",
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "salt": "9ab9822d1a64f681d4c466e68ee35f98b1c2c212a62d001f765755db40da04e9",
+  "create_account": {
+   "digest": "95e62d3a89b2b7d3a75548ab89c2c0be0c2a605ff11cbca5e0cc5473183622ec",
+   "signer": "safe key (accounts.json)",
+   "signature_bytes": 7856,
+   "signature_sha256": "b851966f5020be5e30dc5ef1130e33dd471f3e131c1061f93823a6222c0c9ad7"
+  },
+  "fund": {
+   "row": "26f",
+   "nullifiers": [
+    "c51afbbb434be9d2b6e8200084321f023bc42c73afc74376a44ae99612855fee",
+    "c16a9a537cbc12170073a1733ea6736b41c5c25ff61d3579c50b3979c89dbc38"
+   ],
+   "digest": "a322217e6e5c5b674d58fc18893a448fc71f06c5c88fad7feb262e23a0889a4c",
+   "signer": "safe key (accounts.json)",
+   "signature_bytes": 7856,
+   "signature_sha256": "a04793751c1b14bea67c235fdf89e9bab233af516702c43cc4282981ecb732a7"
+  }
+ },
+ "standing_order": {
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "nonce": 1,
+  "key_kind": 1,
+  "order_id": 7,
+  "min_amounts": [
+   [
+    "rune",
+    "100000000"
+   ]
+  ],
+  "max_returns": 50,
+  "order_expiry_height": 1403200,
+  "expiry_height": 1000600,
+  "digest": "93a1dc20a1a60336121797835ec4435e64c5d43bd81ef1328e2e9dbdb1c5526a"
+ },
+ "policy_example": {
+  "policy": {
+   "send": [
+    [
+     "rune",
+     "1000000000",
+     "1000"
+    ]
+   ],
+   "trade": [
+    [
+     "rune",
+     "10000000000",
+     "10000"
+    ]
+   ],
+   "bank": [
+    "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+   ],
+   "wasm": [
+    [
+     "thor1mlex9tf7kckwyq34ley3ca4qfwkasjaj35mwa8lahctyv8ujyqystdf7t3",
+     [
+      "swap"
+     ],
+     [
+      [
+       "rune",
+       "500000000"
+      ]
+     ],
+     "trade"
+    ]
+   ],
+   "thor": "swap_to_self",
+   "max_relayer_fee": [
+    "rune",
+    "2000000"
+   ]
+  },
+  "ce": "000000010000000472756e650000000000000000000000003b9aca00000000000000000000000000000003e8000000010000000472756e65000000000000000000000002540be40000000000000000000000000000002710000000010000002b74686f72317a6b7366676766686b6d7a663535686378643275357771686472347867387337736730766a39000000010000003f74686f72316d6c6578397466376b636b77797133346c6579336361347166776b61736a616a33356d7761386c61686374797638756a79717973746466377433000000010000000473776170000000010000000472756e650000000000000000000000001dcd65000201010000000472756e65000000000000000000000000001e8480",
+  "policy_digest": "655efd128ef57de39a489653a4ffce657b237c8fe23f2498d11e95fd64a68d71"
+ },
+ "policy_update": {
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "nonce": 2,
+  "key_kind": 1,
+  "ops": [
+   "add_delegation(agent_vk = 11..11, policy_example, expiry = height + 403,200, can_return = false)",
+   "set_loosen_delay(43,200)"
+  ],
+  "ops_ce": "00000002081111111111111111111111111111111111111111111111111111111111111111000000010000000472756e650000000000000000000000003b9aca00000000000000000000000000000003e8000000010000000472756e65000000000000000000000002540be40000000000000000000000000000002710000000010000002b74686f72317a6b7366676766686b6d7a663535686378643275357771686472347867387337736730766a39000000010000003f74686f72316d6c6578397466376b636b77797133346c6579336361347166776b61736a616a33356d7761386c61686374797638756a79717973746466377433000000010000000473776170000000010000000472756e650000000000000000000000001dcd65000201010000000472756e65000000000000000000000000001e84800000000000156940000d000000000000a8c0",
+  "expiry_height": 1000600,
+  "digest": "2c69d9a9513bcda62983daddee2da26087b6c929aa8d6989fd0db1b3d1f66b14"
+ },
+ "agent_execute": {
+  "account": "thor106795mdrxvudpl9774awkqvhdtqhxtszc02znq40v4gjv22mmcnqflfyrc",
+  "delegation_id": 0,
+  "nonce": 0,
+  "calls": "bank_send 3 RUNE to recipient",
+  "relayer_fee": [
+   "rune",
+   "1000000"
+  ],
+  "relayer": "thor1qtzjsl3zz0vvg350wdgq7xfvvucrtkl67lhq9k",
+  "fee_policy_version": 0,
+  "protocol_fee_bps": 15,
+  "protocol_fees": [
+   [
+    "rune",
+    "450000"
+   ]
+  ],
+  "expiry_height": 1000600,
+  "digest": "4915873f92a241da253176a49ec80f045d5f78f87f39bf9bf1d5a47cf19af8de"
+ },
+ "node_heartbeat": {
+  "node": "thor1qtzjsl3zz0vvg350wdgq7xfvvucrtkl67lhq9k",
+  "signed_height": 1000000,
+  "digest": "2571b8b1eae3ad8866bad3eacc1381096616ae0f913e8a5905daafc2290cfa3c"
+ },
+ "node_set_payout": {
+  "spec_row": 3,
+  "errata": "E-79",
+  "operator": "thor1qtzjsl3zz0vvg350wdgq7xfvvucrtkl67lhq9k",
+  "op_kind": 8,
+  "payout": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+  "op_payload": "0000002b74686f72317a6b7366676766686b6d7a663535686378643275357771686472347867387337736730766a39",
+  "nonce": 0,
+  "expiry_height": 1000600,
+  "digest": "f80a2d98dc1d28cc5245bbdb4bdd48da5ebc8b2cd494bea00f285a62d5422aa0",
+  "signer": "SLH-DSA-SHA2-192s from hops/v1/kdf/node-operator",
+  "vk": "016e3c779cb2b87a2d92094140b8289537052ecfb8eb43bc4597e940f681f80aa5757b27c957f5060d3ac3de4537f23a",
+  "signature_sha256": "5ff3025616c0e09d5bb7cb899d8abbdeb7257c8083c6068d6096057181924c1a",
+  "signature_bytes": 16224
+ },
+ "gov_cosign": {
+  "timelock": "thor1sj6903ydlmavv9k0zjl7f4tzj9m5ytgf0sp75x22fvlrpz6tdj8qtr93pp",
+  "kind": 2,
+  "nonce_or_id": 17,
+  "payload_digest": "24ff01913c70aae55feda658ddae8039921d97d51cc23807b877b8e67dac47eb",
+  "expiry_height": 1000600,
+  "digest": "ff02691f5b1300c0c15458d76ebc0c4099ec8e3a8ed4868d03b32f2412f0da12",
+  "signer": "SLH-DSA-SHA2-192s from hops/v1/kdf/node-operator",
+  "vk": "016e3c779cb2b87a2d92094140b8289537052ecfb8eb43bc4597e940f681f80aa5757b27c957f5060d3ac3de4537f23a",
+  "signature_sha256": "cf59687dfbf0c9cbe16206a4e97c54dca828e3276a66ca04d5bc084c8cb8028f",
+  "signature_bytes": 16224
+ },
+ "generator": "hops-strict-v1-vectors/1"
+}

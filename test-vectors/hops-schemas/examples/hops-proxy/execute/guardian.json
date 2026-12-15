@@ -1,0 +1,16 @@
+{
+  "guardian": {
+    "action": {
+      "alarm": {}
+    },
+    "cosign": {
+      "expiry_height": 1000300,
+      "signatures": [
+        "ZXhhbXBsZSBieXRlcw=="
+      ],
+      "signers": [
+        1
+      ]
+    }
+  }
+}

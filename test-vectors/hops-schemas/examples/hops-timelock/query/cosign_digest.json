@@ -1,0 +1,8 @@
+{
+  "cosign_digest": {
+    "expiry_height": 1000300,
+    "kind": 1,
+    "nonce_or_id": 1,
+    "payload_digest": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+  }
+}

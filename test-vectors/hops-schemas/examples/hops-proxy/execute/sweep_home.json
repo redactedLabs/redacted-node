@@ -1,0 +1,14 @@
+{
+  "sweep_home": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "address": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "dest_salt": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "expiry_height": 1000300,
+    "hsalt": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "key": "full",
+    "nonce": 1,
+    "other": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "signature": "ZXhhbXBsZSBieXRlcw==",
+    "to": "home"
+  }
+}

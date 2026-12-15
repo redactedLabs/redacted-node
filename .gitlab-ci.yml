@@ -1,0 +1,41 @@
+stages:
+  - check
+  - test
+
+default:
+  image: node:22.23.3-bookworm
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+typecheck-and-test:
+  stage: test
+  script:
+    - npm run typecheck
+    - npm run test:node
+    - npm run test:packaging
+    - npm run check:release-artifacts
+
+dependency-audit:
+  stage: check
+  script:
+    - npm audit --omit=dev --audit-level=high
+
+secret-scan:
+  stage: check
+  image: golang:1.23-bookworm
+  before_script: []
+  script:
+    - go install github.com/zricethezav/gitleaks/v8@v8.24.2
+    - gitleaks detect --source . --redact --no-banner
+
+pipeline-security:
+  stage: check
+  image: alpine:3.22
+  before_script: []
+  script:
+    - if grep -RE -- '-p[[:space:]]+\$[A-Za-z_]*PASSWORD' .gitlab-ci.yml; then echo "Password-on-command-line pattern is forbidden" >&2; exit 1; fi
+    - npm_files="$(git ls-files '*.zkey' '*.wasm')"; test -z "$npm_files"

@@ -1,0 +1,7 @@
+{
+  "node": {
+    "set_delegation_enabled": {
+      "enabled": false
+    }
+  }
+}

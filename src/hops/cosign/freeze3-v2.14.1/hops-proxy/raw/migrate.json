@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MigrateMsg",
+  "oneOf": [
+    {
+      "description": "New code, same state.",
+      "type": "object",
+      "required": [
+        "code_only"
+      ],
+      "properties": {
+        "code_only": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "New code, and optionally a verifier switch and a new L1 profile (both checked against the verifier's `vk_set`). Errata E-27: a verifier switch clears the configured aggregation verifier for every expiry at or after its activation height, unless `agg_verifier` names the aggregation verifier of the new STARK verifier (checked against it now); without one, batches expiring under the new verifier are refused (`AggregationOff`) until the DAO schedules and applies an aggregation verifier against the new verifier.",
+      "type": "object",
+      "required": [
+        "upgrade"
+      ],
+      "properties": {
+        "upgrade": {
+          "type": "object",
+          "properties": {
+            "agg_verifier": {
+              "description": "Requires `verifier_switch` (`InvalidConfig` otherwise).",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/AggVerifierSwitch"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "l1_profile": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "verifier_switch": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/VerifierSwitch"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "definitions": {
+    "AggVerifierSwitch": {
+      "description": "Errata E-27: the aggregation verifier that goes with a new STARK verifier, named in the same migration as the switch. Checked against the new verifier at the migration (E-19a, E-19b, E-19c) and in force from the switch's activation height, for batches whose expiry falls under the new verifier; no activation height of its own.",
+      "type": "object",
+      "required": [
+        "address",
+        "agg_vk_id",
+        "set_digest"
+      ],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "agg_vk_id": {
+          "description": "The aggregation key the proxy binds (E-19a: only the launch key).",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "set_digest": {
+          "description": "Must equal the aggregation verifier's `vk_set` digest.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VerifierSwitch": {
+      "description": "A switch to a new immutable verifier (§13.2): proofs whose `expiry_height` is below `activation_height` verify against the old verifier, all others against the new one.",
+      "type": "object",
+      "required": [
+        "activation_height",
+        "set_digest",
+        "verifier"
+      ],
+      "properties": {
+        "activation_height": {
+          "description": "At least `max_expiry_delta` blocks after the migration.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "set_digest": {
+          "description": "Must equal the new verifier's `vk_set` digest.",
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

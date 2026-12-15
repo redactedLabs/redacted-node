@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model KeyValueMapping {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("key_value_mappings")
+}
+
+
+model Metadata {
+  key String @id
+  value String
+  @@map("metadata")
+}
+
+model Accounts {
+  id                   String  @id @default(uuid())
+  stealth              String @unique
+  sub_wallet           String @default("")
+  public_address       String @unique
+  gas_amount           BigInt
+  nonce               String   @default("0")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  @@map("accounts")
+}
+
+model Balances {
+  id                String  @id @default(uuid())
+  stealth           String
+  amount            String
+  denom             String
+  @@map("balances")
+}
+
+model BlackList {
+  id String @id @default(uuid())
+  public_address String @unique
+  @@map("blacklist")
+}
+
+// Public, disposable chain index. It intentionally contains no wallet
+// address, viewing key, witness, plaintext note, proof secret, or relayer key.
+model V2Note {
+  deployment    String
+  index         BigInt
+  commitment    String
+  kind          String
+  encryptedNote String   @map("encrypted_note")
+  blockHeight   BigInt   @map("block_height")
+  indexedAt     DateTime @default(now()) @map("indexed_at")
+
+  @@id([deployment, index])
+  @@index([deployment, blockHeight])
+  @@map("v2_notes")
+}
+
+model V2TreeState {
+  deployment  String   @id
+  nextIndex   BigInt   @map("next_index")
+  root        String
+  rootSequence BigInt  @map("root_sequence")
+  depth       Int
+  syncedAt    DateTime @updatedAt @map("synced_at")
+
+  @@map("v2_tree_state")
+}

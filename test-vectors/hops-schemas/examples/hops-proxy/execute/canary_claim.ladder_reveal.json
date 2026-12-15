@@ -1,0 +1,9 @@
+{
+  "canary_claim": {
+    "ladder_reveal": {
+      "function": "sha256_steps40",
+      "m1": "ZXhhbXBsZSBieXRlcw==",
+      "m2": "ZXhhbXBsZSBieXRlcw=="
+    }
+  }
+}

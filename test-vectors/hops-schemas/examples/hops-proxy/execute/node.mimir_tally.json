@@ -1,0 +1,7 @@
+{
+  "node": {
+    "mimir_tally": {
+      "key": "pause_deposits"
+    }
+  }
+}

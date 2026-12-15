@@ -1,0 +1,6 @@
+{
+  "queue_release": {
+    "denom": "rune",
+    "limit": 1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "account_call": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "calls": [
+      {
+        "bank_send": {
+          "amount": [
+            {
+              "amount": "1000000",
+              "denom": "rune"
+            }
+          ],
+          "to_address": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+        }
+      }
+    ],
+    "expiry_height": 1000300,
+    "fee_authorization": {
+      "fee_discounts": [
+        {
+          "bps": 1,
+          "target": {
+            "contract": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3"
+          }
+        }
+      ],
+      "policy_version": 1,
+      "protocol_fee_bps": 1,
+      "protocol_fees": [
+        {
+          "amount": "1000000",
+          "denom": "rune"
+        }
+      ]
+    },
+    "key": "full",
+    "nonce": 1,
+    "relayer_fee": {
+      "amount": "1000000",
+      "denom": "rune"
+    },
+    "signature": "ZXhhbXBsZSBieXRlcw=="
+  }
+}

@@ -1,0 +1,4 @@
+branch: release/post-audit
+commit: 2074bbafb903014b99e7827c529053f8b05dc6fe
+file: reports/final-audit-2026-11-18/release-c-launch-profile.json (804c2b0c5bfb57161cb0f384dff2b54213a245da9aec44c71bdb1c70ec4fddf9)
+checked against: reports/final-audit-2026-11-18/release-build-sign-texts/MANIFEST.sha256 (0eb1cd2c7b7df30740ad6ee7b9bc38c8bbb0aba3d60f3230bd5e3fe6c640986f)

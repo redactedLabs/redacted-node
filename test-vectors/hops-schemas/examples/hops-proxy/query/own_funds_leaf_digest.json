@@ -1,0 +1,17 @@
+{
+  "own_funds_leaf_digest": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "account_nonce": 1,
+    "expiry_height": 1000300,
+    "node": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "slots": [
+      {
+        "amount": "1000000",
+        "denom": "rune",
+        "inner": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+        "k": 1
+      }
+    ],
+    "slots_used": 1
+  }
+}

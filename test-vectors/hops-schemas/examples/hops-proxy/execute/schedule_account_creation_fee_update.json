@@ -1,0 +1,6 @@
+{
+  "schedule_account_creation_fee_update": {
+    "activation_height": 1000300,
+    "amount": "1000000"
+  }
+}

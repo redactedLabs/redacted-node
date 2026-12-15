@@ -1,0 +1,9 @@
+{
+  "sweep_home_request": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "expiry_height": 1000300,
+    "key": "full",
+    "nonce": 1,
+    "signature": "ZXhhbXBsZSBieXRlcw=="
+  }
+}

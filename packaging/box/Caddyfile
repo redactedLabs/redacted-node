@@ -1,0 +1,51 @@
+# TLS and the way in to the node of this box. It does what packaging/nginx-private-api.conf does for a host with nginx, so the
+# node sees the same requests either way: the same path, the same forwarded headers, the same limits. The node listens only on the
+# Unix socket of redacted-node@<id>.socket; this container reaches it through the group redacted-node-api (docker-compose.yml).
+#
+# The certificate is obtained and renewed by Caddy itself, for the domain in BOX_DOMAIN: the name must point at this server, and
+# ports 80 and 443 must be open to the internet.
+
+{
+	# Caddy runs on the host's network (docker-compose.yml): its admin interface, which would listen on this host's port 2019 for any local
+	# account, is off. A changed Caddyfile reaches it by starting the container again, which install.sh does.
+	admin off
+
+	# No access log exists (none is configured here), and the proxy's own error lines, which carry the client's address and the
+	# path of the request, are left out: what `error_log /dev/null crit` does in the nginx snippet.
+	log {
+		exclude http.log.error
+	}
+}
+
+{$BOX_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+
+	# `/private-api` itself has nothing behind it: it moves to `/private-api/`, as in the nginx snippet.
+	@bare path /private-api
+	redir @bare /private-api/ 308
+
+	# `/private-api/x` reaches the node as `/x`.
+	handle_path /private-api/* {
+		request_body {
+			max_size 128KiB
+		}
+		header Cache-Control "no-store"
+		reverse_proxy unix//run/redacted-node/api.sock {
+			# The node answers 421 to a request whose trusted X-Forwarded-Proto is not https (REQUIRE_HTTPS), and counts one proxy in front of
+			# it (TRUST_PROXY_HOPS=1): this proxy replaces any forwarded address a client sends with the address it saw.
+			header_up X-Forwarded-Proto {scheme}
+			flush_interval -1
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 180s
+				read_timeout 180s
+				write_timeout 180s
+			}
+		}
+	}
+
+	# Nothing else is served on this name.
+	handle {
+		respond "Not found" 404
+	}
+}

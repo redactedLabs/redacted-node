@@ -1,0 +1,13 @@
+[Unit]
+Description=Redacted Strict box: disk guard (alerts, degrades, stops THORNode cleanly before the disk fills)
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+# Root: it reads every disk of the box and stops or starts THORNode's container. It writes only its reading
+# (/run/redacted-hops/disk.json) and its own state (/var/lib/redacted-hops-guard).
+ExecStart=/opt/redacted-hops/disk-guard.sh
+Environment=BOX_HOME=/opt/redacted-hops
+UMask=0022
+TimeoutStartSec=5min

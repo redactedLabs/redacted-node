@@ -1,0 +1,41 @@
+{
+  "submit_batch": {
+    "actions": [
+      {
+        "withdraw": {
+          "amount": "1000000",
+          "cm_out": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+          "denom": "rune",
+          "expiry_height": 1000300,
+          "fee_authorization": {
+            "fee_discounts": [
+              {
+                "bps": 1,
+                "target": {
+                  "contract": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3"
+                }
+              }
+            ],
+            "policy_version": 1,
+            "protocol_fee_bps": 1,
+            "protocol_fees": [
+              {
+                "amount": "1000000",
+                "denom": "rune"
+              }
+            ]
+          },
+          "hc": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+          "home_only": false,
+          "nullifiers": [
+            "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+          ],
+          "recipient": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+          "relayer": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+          "root": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+        }
+      }
+    ],
+    "expiry_height": 1000300
+  }
+}

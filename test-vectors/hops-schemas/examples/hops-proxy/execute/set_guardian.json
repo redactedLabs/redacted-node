@@ -1,0 +1,11 @@
+{
+  "set_guardian": {
+    "config": {
+      "address": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+      "keys": [
+        "016e3c779cb2b87a2d92094140b8289537052ecfb8eb43bc4597e940f681f80aa5757b27c957f5060d3ac3de4537f23a"
+      ],
+      "threshold": 1
+    }
+  }
+}

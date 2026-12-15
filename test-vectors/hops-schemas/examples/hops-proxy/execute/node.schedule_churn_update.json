@@ -1,0 +1,12 @@
+{
+  "node": {
+    "schedule_churn_update": {
+      "activation_height": 1000300,
+      "params": {
+        "churn_interval_blocks": 1,
+        "ready_window_blocks": 1,
+        "target_active": 1
+      }
+    }
+  }
+}

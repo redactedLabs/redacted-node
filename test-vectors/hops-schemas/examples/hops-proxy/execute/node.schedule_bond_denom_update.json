@@ -1,0 +1,12 @@
+{
+  "node": {
+    "schedule_bond_denom_update": {
+      "activation_height": 1000300,
+      "bond": {
+        "amount": "1000000",
+        "denom": "rune"
+      },
+      "grace_blocks": 1
+    }
+  }
+}

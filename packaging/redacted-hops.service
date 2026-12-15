@@ -1,0 +1,56 @@
+[Unit]
+Description=Redacted Strict (HOPS) node
+# The API is served only on the socket of redacted-hops.socket (/run/redacted-node/api.sock, mode 0660, group
+# redacted-node-api), passed as the listening descriptor; the bootstrap refuses to serve without it. THORNode runs in the
+# box's Docker stack (packaging/strict-box), reached on 127.0.0.1.
+After=network-online.target redacted-hops.socket docker.service
+Wants=network-online.target
+Requires=redacted-hops.socket
+
+[Service]
+Type=simple
+User=redacted-node
+Group=redacted-node
+# A release is /opt/redacted-hops/releases/<id>; `current` names the one in service (strict-box/install.sh upgrade and
+# rollback move it; systemd resolves it at each start).
+WorkingDirectory=/opt/redacted-hops/current/source
+EnvironmentFile=/etc/redacted-node/hops.env
+ExecStart=/opt/redacted-hops/current/runtime/bin/node /opt/redacted-hops/current/hops-bootstrap.cjs
+# The keys, as service credentials only this service's account can read: the relayer account (secp256k1, gas and
+# sponsorship), the hot attestation key (SLH-DSA-SHA2-128s, read only by the forked signer process), and Ozone's API key
+# when its online API needs one (empty by default). The cold operator key never comes to this host.
+LoadCredential=relayer.key:/etc/redacted-node/relayer.key
+LoadCredential=hops-attest.key:/etc/redacted-node/hops-attest.key
+LoadCredential=ozone-api.key:/etc/redacted-node/ozone-api.key
+SetCredential=ozone-api.key:
+Environment=PATH=/opt/redacted-hops/current/runtime/bin:/usr/bin:/bin
+Environment=LANG=C.UTF-8
+Environment=HOPS_STATE_DIR=/var/lib/redacted-node/hops
+# Secrets never come from the environment: settings that would carry one are removed here (and the bootstrap refuses them).
+UnsetEnvironment=NODE_OPTIONS REDACTED_RELAYER_KEY REDACTED_SCREENING_OZONE_API_KEY HOPS_ATTEST_KEY_FILE HOPS_LISTEN_FD
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# Second proofs, blobs, the screening record and the pool-price recordings (HOPS_STATE_DIR).
+StateDirectory=redacted-node/hops
+StateDirectoryMode=0700
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+# The node, its signer process and at most two independent verifier runs at a time. The aggregate role runs WP-F's prover,
+# which needs about 16 GiB more: raise this in a drop-in (systemctl edit redacted-hops) before you enable that role.
+MemoryMax=2G
+TasksMax=256
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

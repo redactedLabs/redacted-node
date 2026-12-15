@@ -1,0 +1,12 @@
+{
+  "schedule_digest": {
+    "action": {
+      "migrate": {
+        "contract_addr": "thor1urcc0j6fpzn4knnm4hval73rsxqpvftt5ntm4rj8aj8ygaee0lqsmag3e3",
+        "msg": "eyJjbG9zZV9wb3NpdGlvbiI6e319",
+        "new_code_id": 1
+      }
+    },
+    "expiry_height": 1000300
+  }
+}

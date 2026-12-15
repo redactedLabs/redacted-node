@@ -1,0 +1,14 @@
+{
+  "node": {
+    "register": {
+      "attest_vk": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+      "endpoint": "https://node.example",
+      "operator_vk": "016e3c779cb2b87a2d92094140b8289537052ecfb8eb43bc4597e940f681f80aa5757b27c957f5060d3ac3de4537f23a",
+      "pop_attest": "ZXhhbXBsZSBieXRlcw==",
+      "pop_operator": "ZXhhbXBsZSBieXRlcw==",
+      "relayers": [
+        "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+      ]
+    }
+  }
+}

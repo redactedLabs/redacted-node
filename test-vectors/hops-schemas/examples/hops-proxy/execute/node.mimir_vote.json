@@ -1,0 +1,13 @@
+{
+  "node": {
+    "mimir_vote": {
+      "key": "pause_deposits",
+      "op": {
+        "expiry_height": 1000300,
+        "nonce": 1,
+        "signature": "ZXhhbXBsZSBieXRlcw=="
+      },
+      "value": 1
+    }
+  }
+}

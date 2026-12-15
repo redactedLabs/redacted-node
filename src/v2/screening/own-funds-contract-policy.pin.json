@@ -1,0 +1,4 @@
+{
+  "sha256": "bbfa90415ed8dd99b433bb0b7226467cf9895014bd6d9e3a38eb6cb54705c8ec",
+  "published": "pending: the DAO publishes this value as values.json OWN_FUNDS_CONTRACT_POLICY_SHA256 (the store package of release C names it, as the contract's record does); until then the pin is the release's own hash of own-funds-contract-policy.json (since 23.11.: the Ghost vaults self-only by code checksum bound to the Rujira DAO's and deployer's deployment, FU-REVIEW4 H1; the file of 23.11. again since the final review 2's fix round, which took back the description edits of 1.12., ac5ba0f4...cd2e and 5c0327d5...23a5: the lists never changed, and the owner's same-action rule is the node's code, ownFunds.ts, not the DAO's list; 18.11. to 23.11., 4c945d24...2e5a, by code checksum alone; before, 5c27e042...f843 with selfOnly empty)"
+}

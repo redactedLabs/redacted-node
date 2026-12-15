@@ -1,0 +1,18 @@
+[Unit]
+Description=Redacted Strict (HOPS) node API socket (the box's Caddy, or nginx, only)
+
+# The node's only listener: a Unix socket that systemd creates and holds from its start, handed to redacted-hops.service as
+# its listening descriptor (packaging/redacted-node@.socket's rule, for the Strict node). No TCP port exists, so no local
+# account can take the upstream over while the node is down, starting or being upgraded (requests wait in the socket's
+# queue during a restart), and only root, the service and the proxy in front of it (a member of redacted-node-api) can
+# connect. hops.caddy and nginx-hops-api.conf proxy /private-api/hops/v1/ to it.
+[Socket]
+ListenStream=/run/redacted-node/api.sock
+SocketUser=redacted-node
+SocketGroup=redacted-node-api
+SocketMode=0660
+DirectoryMode=0755
+Accept=no
+
+[Install]
+WantedBy=sockets.target

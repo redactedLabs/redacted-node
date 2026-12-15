@@ -1,0 +1,7 @@
+{
+  "canary_claim": {
+    "ladder_payout": {
+      "function": "sha256_steps40"
+    }
+  }
+}

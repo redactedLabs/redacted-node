@@ -1,0 +1,20 @@
+{
+  "schedule_denom_update": {
+    "activation_height": 1000300,
+    "config": {
+      "ceiling": "1000000",
+      "denom": "rune",
+      "enabled": false,
+      "floors": {
+        "epoch_burst": "1000000",
+        "instant_cap": "1000000",
+        "instant_max": "1000000",
+        "instant_rate": "1000000",
+        "queue_cap": "1000000",
+        "queue_rate": "1000000",
+        "watch": "1000000"
+      },
+      "min_deposit": "1000000"
+    }
+  }
+}

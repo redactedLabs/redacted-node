@@ -1,0 +1,16 @@
+{
+  "node": {
+    "schedule_reward_update": {
+      "activation_height": 1000300,
+      "params": {
+        "fee_share_bps": 1,
+        "stipend_per_epoch": [
+          {
+            "amount": "1000000",
+            "denom": "rune"
+          }
+        ]
+      }
+    }
+  }
+}

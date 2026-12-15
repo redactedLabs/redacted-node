@@ -1,0 +1,12 @@
+{
+  "merge": {
+    "cm_out": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "expiry_height": 1000300,
+    "hc": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa",
+    "nullifiers": [
+      "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+    ],
+    "relayer": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "root": "4829f0b7b2034d9aef16be2b841dc077fee125463fff770c18d829c5a4df06aa"
+  }
+}

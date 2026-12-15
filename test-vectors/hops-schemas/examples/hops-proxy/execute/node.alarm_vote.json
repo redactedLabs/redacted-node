@@ -1,0 +1,11 @@
+{
+  "node": {
+    "alarm_vote": {
+      "auth": {
+        "signature": "ZXhhbXBsZSBieXRlcw==",
+        "signed_height": 1000300
+      },
+      "on": false
+    }
+  }
+}

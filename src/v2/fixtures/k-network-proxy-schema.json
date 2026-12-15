@@ -1,0 +1,5883 @@
+{
+  "contract_name": "redacted-proxy-v2",
+  "contract_version": "2.0.0",
+  "idl_version": "1.0.0",
+  "instantiate": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "InstantiateMsg",
+    "type": "object",
+    "required": [
+      "fee_collector",
+      "max_ciphertext_bytes",
+      "max_expiry_delta",
+      "node_network",
+      "protocol_fee_bps",
+      "registration_fee",
+      "relayer_nodes",
+      "root_history_size",
+      "subwallet_code_checksum",
+      "subwallet_code_id",
+      "verification_keys"
+    ],
+    "properties": {
+      "call_relayer_fee_caps": {
+        "description": "Absolute per-action relayer-fee limits for these denominations. Unlisted denominations retain the legacy 10% of action-funded value limit.",
+        "default": [],
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/Coin"
+        }
+      },
+      "fee_collector": {
+        "type": "string"
+      },
+      "max_ciphertext_bytes": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0.0
+      },
+      "max_expiry_delta": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0.0
+      },
+      "node_network": {
+        "description": "Node-network settings (k-network): admission (invite-only at launch), invitations, and the settings of the later node-network features.",
+        "allOf": [
+          {
+            "$ref": "#/definitions/NodeNetworkParams"
+          }
+        ]
+      },
+      "protocol_fee_bps": {
+        "type": "integer",
+        "format": "uint16",
+        "minimum": 0.0
+      },
+      "registration_fee": {
+        "$ref": "#/definitions/Coin"
+      },
+      "relayer_nodes": {
+        "description": "Relayer-node rules (`relayers.rs`). The unbonding period and emergency-exit window are fixed; the bond amount and currency change only through a DAO schedule with notice.",
+        "allOf": [
+          {
+            "$ref": "#/definitions/NodeParams"
+          }
+        ]
+      },
+      "root_history_size": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0.0
+      },
+      "subwallet_code_checksum": {
+        "$ref": "#/definitions/Binary"
+      },
+      "subwallet_code_id": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0.0
+      },
+      "verification_keys": {
+        "$ref": "#/definitions/VerificationKeysMsg"
+      }
+    },
+    "additionalProperties": false,
+    "definitions": {
+      "Admission": {
+        "description": "Who may register a node.",
+        "oneOf": [
+          {
+            "description": "Only operators invited by the DAO. The launch default.",
+            "type": "string",
+            "enum": [
+              "invite_only"
+            ]
+          },
+          {
+            "description": "Anyone with the minimum bond. One-way: admission never closes again.",
+            "type": "string",
+            "enum": [
+              "open"
+            ]
+          }
+        ]
+      },
+      "Binary": {
+        "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+        "type": "string"
+      },
+      "Coin": {
+        "type": "object",
+        "required": [
+          "amount",
+          "denom"
+        ],
+        "properties": {
+          "amount": {
+            "$ref": "#/definitions/Uint128"
+          },
+          "denom": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "G1PointMsg": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "type": "string"
+          },
+          "y": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "G2PointMsg": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "description": "SnarkJS Solidity-calldata order: imaginary coefficient, then real.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "y": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeNetworkParams": {
+        "description": "Node-network settings fixed or started at instantiation (k-network).",
+        "type": "object",
+        "required": [
+          "admission"
+        ],
+        "properties": {
+          "admission": {
+            "$ref": "#/definitions/Admission"
+          },
+          "delegation_enabled": {
+            "description": "Delegation (`node_delegation.rs`, phase B). Off at launch; the DAO switches it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "guardian": {
+            "description": "Guardian (`guardian.rs`): may pause new deposits once, for at most 43,200 blocks; renewed only by the DAO. Omitted: none.",
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invites": {
+            "description": "Operators invited at instantiation (used with invite-only admission).",
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rewards": {
+            "description": "Node rewards (`node_rewards.rs`). Omitted: no fee share, no stipend.",
+            "default": {
+              "fee_share_bps": 0,
+              "stipend_per_epoch": []
+            },
+            "allOf": [
+              {
+                "$ref": "#/definitions/RewardParams"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeParams": {
+        "type": "object",
+        "required": [
+          "bond",
+          "emergency_exit_blocks",
+          "unbonding_blocks"
+        ],
+        "properties": {
+          "bond": {
+            "description": "Current minimum bond per node. Amount and denomination change only through a DAO schedule with notice (`ScheduleBondUpdate`, `ScheduleBondDenomUpdate`).",
+            "allOf": [
+              {
+                "$ref": "#/definitions/Coin"
+              }
+            ]
+          },
+          "emergency_exit_blocks": {
+            "description": "Blocks without a relay or heartbeat by an active node after which anyone may submit `Withdraw` and `CallSubwallet` directly. Fixed.",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0.0
+          },
+          "unbonding_blocks": {
+            "description": "Blocks between `Unbond` (or a DAO removal) and `Claim`. Fixed.",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0.0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RewardParams": {
+        "type": "object",
+        "required": [
+          "fee_share_bps"
+        ],
+        "properties": {
+          "fee_share_bps": {
+            "description": "Share of each relayed action's protocol fee credited to the relaying node, in basis points (0 to 5,000).",
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0.0
+          },
+          "stipend_per_epoch": {
+            "description": "Drawn from the reward pool once per epoch in which any node is active, and split equally among the nodes active in that epoch. Sorted by denomination, at most four coins.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Coin"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Uint128": {
+        "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+        "type": "string"
+      },
+      "VerificationKeyMsg": {
+        "type": "object",
+        "required": [
+          "alpha_g1",
+          "beta_g2",
+          "delta_g2",
+          "gamma_g2",
+          "ic"
+        ],
+        "properties": {
+          "alpha_g1": {
+            "$ref": "#/definitions/G1PointMsg"
+          },
+          "beta_g2": {
+            "$ref": "#/definitions/G2PointMsg"
+          },
+          "delta_g2": {
+            "$ref": "#/definitions/G2PointMsg"
+          },
+          "gamma_g2": {
+            "$ref": "#/definitions/G2PointMsg"
+          },
+          "ic": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/G1PointMsg"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "VerificationKeysMsg": {
+        "type": "object",
+        "required": [
+          "control_action",
+          "control_register",
+          "create_subwallet",
+          "reserve_deposit",
+          "reserve_merge",
+          "reserve_spend"
+        ],
+        "properties": {
+          "control_action": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          },
+          "control_register": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          },
+          "create_subwallet": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          },
+          "reserve_deposit": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          },
+          "reserve_merge": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          },
+          "reserve_spend": {
+            "$ref": "#/definitions/VerificationKeyMsg"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "execute": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "ExecuteMsg",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "schedule_protocol_fee_update"
+        ],
+        "properties": {
+          "schedule_protocol_fee_update": {
+            "type": "object",
+            "required": [
+              "activation_height",
+              "protocol_fee_bps"
+            ],
+            "properties": {
+              "activation_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "protocol_fee_bps": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "cancel_protocol_fee_update"
+        ],
+        "properties": {
+          "cancel_protocol_fee_update": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "apply_protocol_fee_update"
+        ],
+        "properties": {
+          "apply_protocol_fee_update": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "schedule_fee_rules_update"
+        ],
+        "properties": {
+          "schedule_fee_rules_update": {
+            "type": "object",
+            "required": [
+              "activation_height",
+              "rules"
+            ],
+            "properties": {
+              "activation_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "rules": {
+                "$ref": "#/definitions/FeeRules"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "cancel_fee_rules_update"
+        ],
+        "properties": {
+          "cancel_fee_rules_update": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "apply_fee_rules_update"
+        ],
+        "properties": {
+          "apply_fee_rules_update": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "deposit"
+        ],
+        "properties": {
+          "deposit": {
+            "type": "object",
+            "required": [
+              "attestation",
+              "commitment",
+              "encrypted_note",
+              "proof"
+            ],
+            "properties": {
+              "attestation": {
+                "description": "Fresh screening attestation from an active relayer node.",
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/DepositAttestation"
+                  }
+                ]
+              },
+              "commitment": {
+                "type": "string"
+              },
+              "encrypted_note": {
+                "$ref": "#/definitions/Binary"
+              },
+              "proof": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "register_control"
+        ],
+        "properties": {
+          "register_control": {
+            "type": "object",
+            "required": [
+              "commitment",
+              "encrypted_note",
+              "proof"
+            ],
+            "properties": {
+              "commitment": {
+                "type": "string"
+              },
+              "encrypted_note": {
+                "$ref": "#/definitions/Binary"
+              },
+              "proof": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "withdraw"
+        ],
+        "properties": {
+          "withdraw": {
+            "type": "object",
+            "required": [
+              "denom",
+              "encrypted_output",
+              "expiry_height",
+              "nullifier",
+              "output_commitment",
+              "proof",
+              "recipient",
+              "relayer_fee",
+              "root",
+              "spend_amount"
+            ],
+            "properties": {
+              "denom": {
+                "type": "string"
+              },
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "fee_authorization": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/FeeAuthorization"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nullifier": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "proof": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "relayer_fee": {
+                "$ref": "#/definitions/Uint128"
+              },
+              "root": {
+                "type": "string"
+              },
+              "spend_amount": {
+                "$ref": "#/definitions/Uint128"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "transfer_to_subwallet"
+        ],
+        "properties": {
+          "transfer_to_subwallet": {
+            "type": "object",
+            "required": [
+              "denom",
+              "encrypted_output",
+              "expiry_height",
+              "nullifier",
+              "output_commitment",
+              "proof",
+              "relayer_fee",
+              "root",
+              "spend_amount",
+              "subwallet"
+            ],
+            "properties": {
+              "denom": {
+                "type": "string"
+              },
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "fee_authorization": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/FeeAuthorization"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nullifier": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "proof": {
+                "type": "string"
+              },
+              "relayer_fee": {
+                "$ref": "#/definitions/Uint128"
+              },
+              "root": {
+                "type": "string"
+              },
+              "spend_amount": {
+                "$ref": "#/definitions/Uint128"
+              },
+              "subwallet": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "merge_reserve_notes"
+        ],
+        "properties": {
+          "merge_reserve_notes": {
+            "type": "object",
+            "required": [
+              "encrypted_output",
+              "expiry_height",
+              "nullifier_a",
+              "nullifier_b",
+              "output_commitment",
+              "proof",
+              "root"
+            ],
+            "properties": {
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "nullifier_a": {
+                "type": "string"
+              },
+              "nullifier_b": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "proof": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "create_subwallet"
+        ],
+        "properties": {
+          "create_subwallet": {
+            "type": "object",
+            "required": [
+              "encrypted_output",
+              "expiry_height",
+              "nullifier",
+              "output_commitment",
+              "proof",
+              "root",
+              "salt"
+            ],
+            "properties": {
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "nullifier": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "proof": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "salt": {
+                "$ref": "#/definitions/Binary"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "call_subwallet"
+        ],
+        "properties": {
+          "call_subwallet": {
+            "type": "object",
+            "required": [
+              "calls",
+              "encrypted_output",
+              "expiry_height",
+              "nullifier",
+              "output_commitment",
+              "proof",
+              "root",
+              "subwallet"
+            ],
+            "properties": {
+              "calls": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Call"
+                }
+              },
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "fee_authorization": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/FeeAuthorization"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nullifier": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "proof": {
+                "type": "string"
+              },
+              "relayer_fee": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Coin"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "root": {
+                "type": "string"
+              },
+              "subwallet": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "shield_from_subwallet"
+        ],
+        "properties": {
+          "shield_from_subwallet": {
+            "type": "object",
+            "required": [
+              "amount",
+              "control_proof",
+              "encrypted_output",
+              "encrypted_reserve_note",
+              "expiry_height",
+              "nullifier",
+              "output_commitment",
+              "reserve_commitment",
+              "reserve_deposit_proof",
+              "root",
+              "subwallet"
+            ],
+            "properties": {
+              "amount": {
+                "$ref": "#/definitions/Coin"
+              },
+              "control_proof": {
+                "type": "string"
+              },
+              "encrypted_output": {
+                "$ref": "#/definitions/Binary"
+              },
+              "encrypted_reserve_note": {
+                "$ref": "#/definitions/Binary"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "nullifier": {
+                "type": "string"
+              },
+              "output_commitment": {
+                "type": "string"
+              },
+              "reserve_commitment": {
+                "type": "string"
+              },
+              "reserve_deposit_proof": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "subwallet": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "receive_shielded"
+        ],
+        "properties": {
+          "receive_shielded": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Relayer-node registry and its DAO governance (`relayers.rs`).",
+        "type": "object",
+        "required": [
+          "node"
+        ],
+        "properties": {
+          "node": {
+            "$ref": "#/definitions/NodeMsg"
+          }
+        },
+        "additionalProperties": false
+      }
+    ],
+    "definitions": {
+      "Binary": {
+        "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+        "type": "string"
+      },
+      "Call": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "bank_send"
+            ],
+            "properties": {
+              "bank_send": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "to_address"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Coin"
+                    }
+                  },
+                  "to_address": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "wasm_execute"
+            ],
+            "properties": {
+              "wasm_execute": {
+                "type": "object",
+                "required": [
+                  "contract_addr",
+                  "funds",
+                  "msg"
+                ],
+                "properties": {
+                  "contract_addr": {
+                    "type": "string"
+                  },
+                  "funds": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Coin"
+                    }
+                  },
+                  "msg": {
+                    "$ref": "#/definitions/Binary"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "thorchain_deposit"
+            ],
+            "properties": {
+              "thorchain_deposit": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "asset",
+                  "denom",
+                  "memo"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/definitions/Uint128"
+                  },
+                  "asset": {
+                    "$ref": "#/definitions/ThorchainAsset"
+                  },
+                  "denom": {
+                    "type": "string"
+                  },
+                  "memo": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Coin": {
+        "type": "object",
+        "required": [
+          "amount",
+          "denom"
+        ],
+        "properties": {
+          "amount": {
+            "$ref": "#/definitions/Uint128"
+          },
+          "denom": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DepositAttestation": {
+        "type": "object",
+        "required": [
+          "expiry_height",
+          "node",
+          "signature"
+        ],
+        "properties": {
+          "degraded": {
+            "description": "Screened in degraded mode (no live Ozone answer). Signed: it selects the degraded domain. Omitted when false (unchanged bytes).",
+            "type": "boolean"
+          },
+          "expiry_height": {
+            "description": "Last block height at which the attestation is valid.",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0.0
+          },
+          "node": {
+            "description": "Operator address of the attesting node.",
+            "type": "string"
+          },
+          "signature": {
+            "description": "64-byte compact secp256k1 signature over the attestation digest.",
+            "allOf": [
+              {
+                "$ref": "#/definitions/Binary"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeAdapter": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "fin"
+            ],
+            "properties": {
+              "fin": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Opt-in FIN accounting for one direct order batch. Actual post-Arb new principal is settled in reply; reclaimed unfilled principal may fund an atomic same-market reprice without being charged a second time.",
+            "type": "object",
+            "required": [
+              "fin_net_funding"
+            ],
+            "properties": {
+              "fin_net_funding": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "ghost_credit"
+            ],
+            "properties": {
+              "ghost_credit": {
+                "type": "object",
+                "required": [
+                  "account_code_checksum"
+                ],
+                "properties": {
+                  "account_code_checksum": {
+                    "$ref": "#/definitions/Binary"
+                  },
+                  "next_account_code_checksum": {
+                    "description": "Optional pre-announced successor of the credit-account binary, with the same meaning as `FeeProduct::next_code_checksum`.",
+                    "anyOf": [
+                      {
+                        "$ref": "#/definitions/Binary"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "ghost_vault"
+            ],
+            "properties": {
+              "ghost_vault": {
+                "type": "object",
+                "required": [
+                  "receipt_denom"
+                ],
+                "properties": {
+                  "receipt_denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "bow_xyk"
+            ],
+            "properties": {
+              "bow_xyk": {
+                "type": "object",
+                "required": [
+                  "receipt_denom"
+                ],
+                "properties": {
+                  "receipt_denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "staking"
+            ],
+            "properties": {
+              "staking": {
+                "type": "object",
+                "required": [
+                  "receipt_denom"
+                ],
+                "properties": {
+                  "receipt_denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "NAMI index adapters are code-pinned like every other product. Receipt denoms are explicit release parameters, never caller supplied.",
+            "type": "object",
+            "required": [
+              "index_nav"
+            ],
+            "properties": {
+              "index_nav": {
+                "type": "object",
+                "required": [
+                  "receipt_denom"
+                ],
+                "properties": {
+                  "receipt_denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "index_fixed"
+            ],
+            "properties": {
+              "index_fixed": {
+                "type": "object",
+                "required": [
+                  "receipt_denom"
+                ],
+                "properties": {
+                  "receipt_denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "index_entry"
+            ],
+            "properties": {
+              "index_entry": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Safe exits/management of existing CALC positions. This is not an authorization to launch or resume arbitrary strategy graphs.",
+            "type": "object",
+            "required": [
+              "calc_manager"
+            ],
+            "properties": {
+              "calc_manager": {
+                "type": "object",
+                "required": [
+                  "strategy_code_checksum"
+                ],
+                "properties": {
+                  "strategy_code_checksum": {
+                    "$ref": "#/definitions/Binary"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Explicit opt-in to once-on-new-funding fees for the reviewed standard single-FIN DCA template. Existing CalcManager rules remain exit-only.",
+            "type": "object",
+            "required": [
+              "calc_dca_commit"
+            ],
+            "properties": {
+              "calc_dca_commit": {
+                "type": "object",
+                "required": [
+                  "scheduler_address",
+                  "scheduler_code_checksum",
+                  "strategy_code_checksum"
+                ],
+                "properties": {
+                  "scheduler_address": {
+                    "type": "string"
+                  },
+                  "scheduler_code_checksum": {
+                    "$ref": "#/definitions/Binary"
+                  },
+                  "strategy_code_checksum": {
+                    "$ref": "#/definitions/Binary"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Conservative adapter for simple new products, parameterised by the DAO's review instead of new code: every reviewed message shape is listed, anything else is rejected. Attached coins of a `charged` message are the committed input; exits pay one pinned receipt coin or nothing. See `fee_generic` and docs/new-products.md.",
+            "type": "object",
+            "required": [
+              "generic"
+            ],
+            "properties": {
+              "generic": {
+                "type": "object",
+                "required": [
+                  "messages"
+                ],
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/GenericMessage"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "FeeAuthorization": {
+        "type": "object",
+        "required": [
+          "policy_version",
+          "protocol_fee_bps"
+        ],
+        "properties": {
+          "policy_version": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0.0
+          },
+          "protocol_fee_bps": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0.0
+          },
+          "protocol_fees": {
+            "description": "Exact approved debit list. Required once semantic rules are activated; omitted on historical authorizations to preserve their bytes.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/definitions/Coin"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeProduct": {
+        "type": "object",
+        "required": [
+          "adapter",
+          "address",
+          "code_checksum"
+        ],
+        "properties": {
+          "adapter": {
+            "$ref": "#/definitions/FeeAdapter"
+          },
+          "address": {
+            "type": "string"
+          },
+          "code_checksum": {
+            "$ref": "#/definitions/Binary"
+          },
+          "next_code_checksum": {
+            "description": "Optional pre-announced successor binary. The product's current code must equal `code_checksum` or this checksum, at schedule, at apply and on every use. It is scheduled with the same notice as any rule change, so a reviewed, announced upgrade keeps the product usable when the product's admin migrates it. Omitted when absent (unchanged bytes).",
+            "anyOf": [
+              {
+                "$ref": "#/definitions/Binary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeRules": {
+        "description": "Reviewed product adapters, activated under the same proof-bound fee epoch.",
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/FeeProduct"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenericField": {
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/definitions/GenericFieldKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenericFieldKind": {
+        "oneOf": [
+          {
+            "description": "A JSON integer of at least zero, or a Uint128 string of digits.",
+            "type": "object",
+            "required": [
+              "uint"
+            ],
+            "properties": {
+              "uint": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "A non-negative decimal string such as \"0.075\".",
+            "type": "object",
+            "required": [
+              "decimal"
+            ],
+            "properties": {
+              "decimal": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "true or false.",
+            "type": "object",
+            "required": [
+              "bool"
+            ],
+            "properties": {
+              "bool": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "A native denomination string that is not an address.",
+            "type": "object",
+            "required": [
+              "denom"
+            ],
+            "properties": {
+              "denom": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "One of these lowercase strings (at most 32 bytes each).",
+            "type": "object",
+            "required": [
+              "one_of"
+            ],
+            "properties": {
+              "one_of": {
+                "type": "object",
+                "required": [
+                  "values"
+                ],
+                "properties": {
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GenericFunds": {
+        "oneOf": [
+          {
+            "description": "New commitment: at least one coin; every attached coin is charged.",
+            "type": "object",
+            "required": [
+              "charged"
+            ],
+            "properties": {
+              "charged": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Free exit paying exactly one coin of this receipt denomination.",
+            "type": "object",
+            "required": [
+              "receipt"
+            ],
+            "properties": {
+              "receipt": {
+                "type": "object",
+                "required": [
+                  "denom"
+                ],
+                "properties": {
+                  "denom": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Free exit or claim with no attached coins. Only for messages that return value to the caller, never for ones that create value.",
+            "type": "object",
+            "required": [
+              "no_funds"
+            ],
+            "properties": {
+              "no_funds": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GenericMessage": {
+        "description": "One reviewed message shape of a `generic` product.",
+        "type": "object",
+        "required": [
+          "funds",
+          "path"
+        ],
+        "properties": {
+          "fields": {
+            "description": "The keys the innermost object may carry, sorted by name, each with the only value type it accepts (or JSON null). Anything else, including free text, addresses, nested objects and arrays, is rejected.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/GenericField"
+            }
+          },
+          "funds": {
+            "$ref": "#/definitions/GenericFunds"
+          },
+          "path": {
+            "description": "Keys of nested single-key JSON objects, outermost first: `[\"deposit\"]` matches `{\"deposit\":{…}}`, `[\"account\",\"bond\"]` matches `{\"account\":{\"bond\":{…}}}`. No path may be a prefix of another.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MimirKey": {
+        "type": "string",
+        "enum": [
+          "pause_deposits",
+          "strict_screening",
+          "deposit_cap"
+        ]
+      },
+      "NodeMsg": {
+        "oneOf": [
+          {
+            "description": "Anyone (open admission) or an invited operator (invite-only). Attach at least the minimum bond (exactly one coin of the bond denomination). `relayers` are extra submitting addresses; each becomes usable only after it sends `SetOperator` naming this operator.",
+            "type": "object",
+            "required": [
+              "register"
+            ],
+            "properties": {
+              "register": {
+                "type": "object",
+                "required": [
+                  "attestation_pubkey",
+                  "endpoint",
+                  "relayers"
+                ],
+                "properties": {
+                  "attestation_pubkey": {
+                    "$ref": "#/definitions/Binary"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "relayers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator of an active node: add to the bond, in the node's own bond denomination.",
+            "type": "object",
+            "required": [
+              "bond"
+            ],
+            "properties": {
+              "bond": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator of an active node: replace the attestation key, the relayer list or the endpoint.",
+            "type": "object",
+            "required": [
+              "update"
+            ],
+            "properties": {
+              "update": {
+                "type": "object",
+                "properties": {
+                  "attestation_pubkey": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/definitions/Binary"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "relayers": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Sent by a relayer address: submit for this operator (or for none).",
+            "type": "object",
+            "required": [
+              "set_operator"
+            ],
+            "properties": {
+              "set_operator": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator or linked relayer of an active node: liveness signal that keeps the emergency exit closed.",
+            "type": "object",
+            "required": [
+              "heartbeat"
+            ],
+            "properties": {
+              "heartbeat": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator: stop relaying now; the bond is claimable after unbonding.",
+            "type": "object",
+            "required": [
+              "unbond"
+            ],
+            "properties": {
+              "unbond": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator: withdraw a released bond after its unbonding period, and the remaining bond after unbonding or removal.",
+            "type": "object",
+            "required": [
+              "claim"
+            ],
+            "properties": {
+              "claim": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: deactivate a node permanently. Its bond enters unbonding.",
+            "type": "object",
+            "required": [
+              "remove"
+            ],
+            "properties": {
+              "remove": {
+                "type": "object",
+                "required": [
+                  "operator",
+                  "reason"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: take part or all of a node's remaining bond, sent to the fee collector. Possible until the bond is claimed.",
+            "type": "object",
+            "required": [
+              "slash"
+            ],
+            "properties": {
+              "slash": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "operator",
+                  "reason"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/definitions/Uint128"
+                  },
+                  "operator": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: take part or all of a node's released bond (previous currency), sent to the fee collector. Possible until it is claimed.",
+            "type": "object",
+            "required": [
+              "slash_released"
+            ],
+            "properties": {
+              "slash_released": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "operator",
+                  "reason"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/definitions/Uint128"
+                  },
+                  "operator": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: new minimum bond amount (same denomination), with at least 14,400 blocks of notice and at most a 10x change.",
+            "type": "object",
+            "required": [
+              "schedule_bond_update"
+            ],
+            "properties": {
+              "schedule_bond_update": {
+                "type": "object",
+                "required": [
+                  "activation_height",
+                  "amount"
+                ],
+                "properties": {
+                  "activation_height": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0.0
+                  },
+                  "amount": {
+                    "$ref": "#/definitions/Uint128"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: new bond currency and minimum, with at least 14,400 blocks of notice. Bonds in the current currency keep counting for `grace_blocks` (100,800 to 1,209,600) after the apply.",
+            "type": "object",
+            "required": [
+              "schedule_bond_denom_update"
+            ],
+            "properties": {
+              "schedule_bond_denom_update": {
+                "type": "object",
+                "required": [
+                  "activation_height",
+                  "bond",
+                  "grace_blocks"
+                ],
+                "properties": {
+                  "activation_height": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0.0
+                  },
+                  "bond": {
+                    "$ref": "#/definitions/Coin"
+                  },
+                  "grace_blocks": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0.0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO.",
+            "type": "object",
+            "required": [
+              "cancel_bond_update"
+            ],
+            "properties": {
+              "cancel_bond_update": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone, at or after the activation height.",
+            "type": "object",
+            "required": [
+              "apply_bond_update"
+            ],
+            "properties": {
+              "apply_bond_update": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator of a node bonded in a previous currency: attach at least the current minimum in the current currency. The node continues without a gap; its old bond is released after the unbonding period.",
+            "type": "object",
+            "required": [
+              "rebond"
+            ],
+            "properties": {
+              "rebond": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone: a node with active status that neither relayed nor sent a heartbeat for 201,600 blocks starts unbonding (no slash, no tombstone), freeing its active slot.",
+            "type": "object",
+            "required": [
+              "evict"
+            ],
+            "properties": {
+              "evict": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO, while admission is invite-only: allow this operator to register.",
+            "type": "object",
+            "required": [
+              "invite"
+            ],
+            "properties": {
+              "invite": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO, while admission is invite-only: withdraw an unused invitation. A registered node is not affected (removal is `Remove`).",
+            "type": "object",
+            "required": [
+              "revoke_invite"
+            ],
+            "properties": {
+              "revoke_invite": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: open admission to anyone with the minimum bond. Irreversible.",
+            "type": "object",
+            "required": [
+              "open_admission"
+            ],
+            "properties": {
+              "open_admission": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO, with the funds attached: top up the node reward pool (the stipend's source).",
+            "type": "object",
+            "required": [
+              "fund_rewards"
+            ],
+            "properties": {
+              "fund_rewards": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: return unassigned pool funds to the fee collector, only in denominations no active or pending stipend pays.",
+            "type": "object",
+            "required": [
+              "withdraw_reward_pool"
+            ],
+            "properties": {
+              "withdraw_reward_pool": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Coin"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: new fee share and stipend, with at least 14,400 blocks of notice.",
+            "type": "object",
+            "required": [
+              "schedule_reward_update"
+            ],
+            "properties": {
+              "schedule_reward_update": {
+                "type": "object",
+                "required": [
+                  "activation_height",
+                  "params"
+                ],
+                "properties": {
+                  "activation_height": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0.0
+                  },
+                  "params": {
+                    "$ref": "#/definitions/RewardParams"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO.",
+            "type": "object",
+            "required": [
+              "cancel_reward_update"
+            ],
+            "properties": {
+              "cancel_reward_update": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone, at or after the activation height.",
+            "type": "object",
+            "required": [
+              "apply_reward_update"
+            ],
+            "properties": {
+              "apply_reward_update": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone: pay the sender's credited node rewards (its fee share and stipend as an operator) to the sender's own address.",
+            "type": "object",
+            "required": [
+              "claim_rewards"
+            ],
+            "properties": {
+              "claim_rewards": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: switch delegation on or off. Off only stops new delegations.",
+            "type": "object",
+            "required": [
+              "set_delegation_enabled"
+            ],
+            "properties": {
+              "set_delegation_enabled": {
+                "type": "object",
+                "required": [
+                  "enabled"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator of an active node in the current bond currency: accept delegations at this commission (at most 2,000 bps). A higher commission than the current one applies after one unbonding period.",
+            "type": "object",
+            "required": [
+              "open_delegation"
+            ],
+            "properties": {
+              "open_delegation": {
+                "type": "object",
+                "required": [
+                  "commission_bps"
+                ],
+                "properties": {
+                  "commission_bps": {
+                    "type": "integer",
+                    "format": "uint16",
+                    "minimum": 0.0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator: stop accepting new delegations.",
+            "type": "object",
+            "required": [
+              "close_delegation"
+            ],
+            "properties": {
+              "close_delegation": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone, with the bond denomination attached, while delegation is on.",
+            "type": "object",
+            "required": [
+              "delegate"
+            ],
+            "properties": {
+              "delegate": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Delegator: start unbonding `amount` (all if omitted).",
+            "type": "object",
+            "required": [
+              "undelegate"
+            ],
+            "properties": {
+              "undelegate": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/definitions/Uint128"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone: pay a delegator's unbonded delegations at `operator` (due after the unbonding period) to that delegator (the sender if omitted).",
+            "type": "object",
+            "required": [
+              "claim_undelegated"
+            ],
+            "properties": {
+              "claim_undelegated": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "delegator": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO, only while delegation is switched off: move a delegation into unbonding for its owner (the tokens go back to the delegator).",
+            "type": "object",
+            "required": [
+              "force_undelegate"
+            ],
+            "properties": {
+              "force_undelegate": {
+                "type": "object",
+                "required": [
+                  "delegator",
+                  "operator"
+                ],
+                "properties": {
+                  "delegator": {
+                    "type": "string"
+                  },
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Delegator: credit and pay its rewards from this node (and anything else credited to the sender).",
+            "type": "object",
+            "required": [
+              "claim_delegation_rewards"
+            ],
+            "properties": {
+              "claim_delegation_rewards": {
+                "type": "object",
+                "required": [
+                  "operator"
+                ],
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Operator of an active node: vote on a node-mimir switch (or withdraw the vote with `null`). Two thirds of the active nodes (at least three nodes) adopt a value.",
+            "type": "object",
+            "required": [
+              "mimir_vote"
+            ],
+            "properties": {
+              "mimir_vote": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "$ref": "#/definitions/MimirKey"
+                  },
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0.0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Anyone: recount a mimir key.",
+            "type": "object",
+            "required": [
+              "mimir_tally"
+            ],
+            "properties": {
+              "mimir_tally": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "$ref": "#/definitions/MimirKey"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "DAO: set and arm the guardian (the same address re-arms it), or remove it with `null`.",
+            "type": "object",
+            "required": [
+              "set_guardian"
+            ],
+            "properties": {
+              "set_guardian": {
+                "type": "object",
+                "properties": {
+                  "guardian": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Guardian: pause new deposits for 1 to 43,200 blocks. Spends its one pause until the DAO renews it. Never affects withdrawals or exits.",
+            "type": "object",
+            "required": [
+              "guardian_pause"
+            ],
+            "properties": {
+              "guardian_pause": {
+                "type": "object",
+                "required": [
+                  "blocks"
+                ],
+                "properties": {
+                  "blocks": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0.0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "Guardian or DAO: end the pause now.",
+            "type": "object",
+            "required": [
+              "guardian_unpause"
+            ],
+            "properties": {
+              "guardian_unpause": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RewardParams": {
+        "type": "object",
+        "required": [
+          "fee_share_bps"
+        ],
+        "properties": {
+          "fee_share_bps": {
+            "description": "Share of each relayed action's protocol fee credited to the relaying node, in basis points (0 to 5,000).",
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0.0
+          },
+          "stipend_per_epoch": {
+            "description": "Drawn from the reward pool once per epoch in which any node is active, and split equally among the nodes active in that epoch. Sorted by denomination, at most four coins.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Coin"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ThorchainAsset": {
+        "type": "object",
+        "required": [
+          "chain",
+          "secured",
+          "symbol",
+          "ticker"
+        ],
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "secured": {
+            "type": "boolean"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Uint128": {
+        "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+        "type": "string"
+      }
+    }
+  },
+  "query": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "QueryMsg",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "calc_dca_admission"
+        ],
+        "properties": {
+          "calc_dca_admission": {
+            "type": "object",
+            "required": [
+              "strategy"
+            ],
+            "properties": {
+              "strategy": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "config"
+        ],
+        "properties": {
+          "config": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "quote_call_fees"
+        ],
+        "properties": {
+          "quote_call_fees": {
+            "type": "object",
+            "required": [
+              "calls",
+              "subwallet"
+            ],
+            "properties": {
+              "calls": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Call"
+                }
+              },
+              "subwallet": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "tree"
+        ],
+        "properties": {
+          "tree": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "is_known_root"
+        ],
+        "properties": {
+          "is_known_root": {
+            "type": "object",
+            "required": [
+              "root"
+            ],
+            "properties": {
+              "root": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "nullifiers"
+        ],
+        "properties": {
+          "nullifiers": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "start_after": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "note": {
+            "type": "object",
+            "required": [
+              "index"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "notes"
+        ],
+        "properties": {
+          "notes": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "start_after": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "is_subwallet"
+        ],
+        "properties": {
+          "is_subwallet": {
+            "type": "object",
+            "required": [
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "reserve_liability"
+        ],
+        "properties": {
+          "reserve_liability": {
+            "type": "object",
+            "required": [
+              "denom"
+            ],
+            "properties": {
+              "denom": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "node_registry"
+        ],
+        "properties": {
+          "node_registry": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "`address` may be an operator or a linked relayer address.",
+        "type": "object",
+        "required": [
+          "node"
+        ],
+        "properties": {
+          "node": {
+            "type": "object",
+            "required": [
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "nodes"
+        ],
+        "properties": {
+          "nodes": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "start_after": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Admission mode and the invited operators (by address).",
+        "type": "object",
+        "required": [
+          "node_invites"
+        ],
+        "properties": {
+          "node_invites": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "start_after": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Credited rewards of an address, and its uncredited stipend share.",
+        "type": "object",
+        "required": [
+          "node_rewards"
+        ],
+        "properties": {
+          "node_rewards": {
+            "type": "object",
+            "required": [
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Reward parameters, pending update, pool and the current epoch.",
+        "type": "object",
+        "required": [
+          "node_reward_pool"
+        ],
+        "properties": {
+          "node_reward_pool": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "node_reward_epoch"
+        ],
+        "properties": {
+          "node_reward_epoch": {
+            "type": "object",
+            "required": [
+              "epoch"
+            ],
+            "properties": {
+              "epoch": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "A node's delegation pool (phase B), if it ever opened delegation.",
+        "type": "object",
+        "required": [
+          "node_delegation_pool"
+        ],
+        "properties": {
+          "node_delegation_pool": {
+            "type": "object",
+            "required": [
+              "operator"
+            ],
+            "properties": {
+              "operator": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "node_delegation"
+        ],
+        "properties": {
+          "node_delegation": {
+            "type": "object",
+            "required": [
+              "delegator",
+              "operator"
+            ],
+            "properties": {
+              "delegator": {
+                "type": "string"
+              },
+              "operator": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "A delegator's delegations by operator address.",
+        "type": "object",
+        "required": [
+          "node_delegations"
+        ],
+        "properties": {
+          "node_delegations": {
+            "type": "object",
+            "required": [
+              "delegator"
+            ],
+            "properties": {
+              "delegator": {
+                "type": "string"
+              },
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "start_after": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "The digest a node signs for a deposit attestation on this deployment.",
+        "type": "object",
+        "required": [
+          "deposit_attestation_digest"
+        ],
+        "properties": {
+          "deposit_attestation_digest": {
+            "type": "object",
+            "required": [
+              "amount",
+              "commitment",
+              "depositor",
+              "expiry_height",
+              "node"
+            ],
+            "properties": {
+              "amount": {
+                "$ref": "#/definitions/Coin"
+              },
+              "commitment": {
+                "type": "string"
+              },
+              "degraded": {
+                "description": "The degraded-mode encoding; omitted means false.",
+                "default": null,
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "depositor": {
+                "type": "string"
+              },
+              "expiry_height": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0.0
+              },
+              "node": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Applied node-mimir values and the voting rules.",
+        "type": "object",
+        "required": [
+          "node_mimir"
+        ],
+        "properties": {
+          "node_mimir": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "The votes of the active-set nodes on one key.",
+        "type": "object",
+        "required": [
+          "node_mimir_votes"
+        ],
+        "properties": {
+          "node_mimir_votes": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "$ref": "#/definitions/MimirKey"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "The guardian, whether its pause is armed, and an ongoing pause.",
+        "type": "object",
+        "required": [
+          "node_guardian"
+        ],
+        "properties": {
+          "node_guardian": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "description": "Whether new deposits are open now, and every switch that gates them.",
+        "type": "object",
+        "required": [
+          "deposit_status"
+        ],
+        "properties": {
+          "deposit_status": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    ],
+    "definitions": {
+      "Binary": {
+        "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+        "type": "string"
+      },
+      "Call": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "bank_send"
+            ],
+            "properties": {
+              "bank_send": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "to_address"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Coin"
+                    }
+                  },
+                  "to_address": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "wasm_execute"
+            ],
+            "properties": {
+              "wasm_execute": {
+                "type": "object",
+                "required": [
+                  "contract_addr",
+                  "funds",
+                  "msg"
+                ],
+                "properties": {
+                  "contract_addr": {
+                    "type": "string"
+                  },
+                  "funds": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/Coin"
+                    }
+                  },
+                  "msg": {
+                    "$ref": "#/definitions/Binary"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "thorchain_deposit"
+            ],
+            "properties": {
+              "thorchain_deposit": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "asset",
+                  "denom",
+                  "memo"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/definitions/Uint128"
+                  },
+                  "asset": {
+                    "$ref": "#/definitions/ThorchainAsset"
+                  },
+                  "denom": {
+                    "type": "string"
+                  },
+                  "memo": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Coin": {
+        "type": "object",
+        "required": [
+          "amount",
+          "denom"
+        ],
+        "properties": {
+          "amount": {
+            "$ref": "#/definitions/Uint128"
+          },
+          "denom": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MimirKey": {
+        "type": "string",
+        "enum": [
+          "pause_deposits",
+          "strict_screening",
+          "deposit_cap"
+        ]
+      },
+      "ThorchainAsset": {
+        "type": "object",
+        "required": [
+          "chain",
+          "secured",
+          "symbol",
+          "ticker"
+        ],
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "secured": {
+            "type": "boolean"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Uint128": {
+        "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+        "type": "string"
+      }
+    }
+  },
+  "migrate": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "MigrateMsg",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "code_only"
+        ],
+        "properties": {
+          "code_only": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "sudo": null,
+  "responses": {
+    "calc_dca_admission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Nullable_CalcDcaAdmission",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CalcDcaAdmission"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "CalcDcaAdmission": {
+          "type": "object",
+          "required": [
+            "ask_denom",
+            "calc_fee_bps",
+            "calc_fee_collector",
+            "manager",
+            "offer_denom",
+            "owner",
+            "pair_address",
+            "scheduler_address",
+            "strategy",
+            "strategy_code_checksum"
+          ],
+          "properties": {
+            "ask_denom": {
+              "type": "string"
+            },
+            "calc_fee_bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "calc_fee_collector": {
+              "type": "string"
+            },
+            "manager": {
+              "type": "string"
+            },
+            "offer_denom": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "string"
+            },
+            "pair_address": {
+              "type": "string"
+            },
+            "scheduler_address": {
+              "type": "string"
+            },
+            "strategy": {
+              "type": "string"
+            },
+            "strategy_code_checksum": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "config": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConfigResponse",
+      "type": "object",
+      "required": [
+        "fee_collector",
+        "fee_policy_version",
+        "max_ciphertext_bytes",
+        "max_expiry_delta",
+        "maximum_protocol_fee_bps",
+        "min_fee_update_delay_blocks",
+        "protocol_fee_bps",
+        "protocol_version",
+        "registration_fee",
+        "root_history_size",
+        "subwallet_code_checksum",
+        "subwallet_code_id"
+      ],
+      "properties": {
+        "call_relayer_fee_caps": {
+          "description": "Immutable absolute call-fee limits; unlisted denominations use 10% of action-funded value. Amounts are native-denomination base units.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "fee_collector": {
+          "type": "string"
+        },
+        "fee_policy_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "fee_rules": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FeeRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_ciphertext_bytes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "max_expiry_delta": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "maximum_protocol_fee_bps": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "min_fee_update_delay_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "pending_fee_rules_update": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PendingFeeRulesUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pending_protocol_fee_update": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PendingProtocolFeeUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protocol_fee_bps": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "protocol_version": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "registration_fee": {
+          "$ref": "#/definitions/Coin"
+        },
+        "root_history_size": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "subwallet_code_checksum": {
+          "$ref": "#/definitions/Binary"
+        },
+        "subwallet_code_id": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "FeeAdapter": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "fin"
+              ],
+              "properties": {
+                "fin": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Opt-in FIN accounting for one direct order batch. Actual post-Arb new principal is settled in reply; reclaimed unfilled principal may fund an atomic same-market reprice without being charged a second time.",
+              "type": "object",
+              "required": [
+                "fin_net_funding"
+              ],
+              "properties": {
+                "fin_net_funding": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "ghost_credit"
+              ],
+              "properties": {
+                "ghost_credit": {
+                  "type": "object",
+                  "required": [
+                    "account_code_checksum"
+                  ],
+                  "properties": {
+                    "account_code_checksum": {
+                      "$ref": "#/definitions/Binary"
+                    },
+                    "next_account_code_checksum": {
+                      "description": "Optional pre-announced successor of the credit-account binary, with the same meaning as `FeeProduct::next_code_checksum`.",
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/Binary"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "ghost_vault"
+              ],
+              "properties": {
+                "ghost_vault": {
+                  "type": "object",
+                  "required": [
+                    "receipt_denom"
+                  ],
+                  "properties": {
+                    "receipt_denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "bow_xyk"
+              ],
+              "properties": {
+                "bow_xyk": {
+                  "type": "object",
+                  "required": [
+                    "receipt_denom"
+                  ],
+                  "properties": {
+                    "receipt_denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "staking"
+              ],
+              "properties": {
+                "staking": {
+                  "type": "object",
+                  "required": [
+                    "receipt_denom"
+                  ],
+                  "properties": {
+                    "receipt_denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "NAMI index adapters are code-pinned like every other product. Receipt denoms are explicit release parameters, never caller supplied.",
+              "type": "object",
+              "required": [
+                "index_nav"
+              ],
+              "properties": {
+                "index_nav": {
+                  "type": "object",
+                  "required": [
+                    "receipt_denom"
+                  ],
+                  "properties": {
+                    "receipt_denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "index_fixed"
+              ],
+              "properties": {
+                "index_fixed": {
+                  "type": "object",
+                  "required": [
+                    "receipt_denom"
+                  ],
+                  "properties": {
+                    "receipt_denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "index_entry"
+              ],
+              "properties": {
+                "index_entry": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Safe exits/management of existing CALC positions. This is not an authorization to launch or resume arbitrary strategy graphs.",
+              "type": "object",
+              "required": [
+                "calc_manager"
+              ],
+              "properties": {
+                "calc_manager": {
+                  "type": "object",
+                  "required": [
+                    "strategy_code_checksum"
+                  ],
+                  "properties": {
+                    "strategy_code_checksum": {
+                      "$ref": "#/definitions/Binary"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Explicit opt-in to once-on-new-funding fees for the reviewed standard single-FIN DCA template. Existing CalcManager rules remain exit-only.",
+              "type": "object",
+              "required": [
+                "calc_dca_commit"
+              ],
+              "properties": {
+                "calc_dca_commit": {
+                  "type": "object",
+                  "required": [
+                    "scheduler_address",
+                    "scheduler_code_checksum",
+                    "strategy_code_checksum"
+                  ],
+                  "properties": {
+                    "scheduler_address": {
+                      "type": "string"
+                    },
+                    "scheduler_code_checksum": {
+                      "$ref": "#/definitions/Binary"
+                    },
+                    "strategy_code_checksum": {
+                      "$ref": "#/definitions/Binary"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Conservative adapter for simple new products, parameterised by the DAO's review instead of new code: every reviewed message shape is listed, anything else is rejected. Attached coins of a `charged` message are the committed input; exits pay one pinned receipt coin or nothing. See `fee_generic` and docs/new-products.md.",
+              "type": "object",
+              "required": [
+                "generic"
+              ],
+              "properties": {
+                "generic": {
+                  "type": "object",
+                  "required": [
+                    "messages"
+                  ],
+                  "properties": {
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/GenericMessage"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "FeeProduct": {
+          "type": "object",
+          "required": [
+            "adapter",
+            "address",
+            "code_checksum"
+          ],
+          "properties": {
+            "adapter": {
+              "$ref": "#/definitions/FeeAdapter"
+            },
+            "address": {
+              "type": "string"
+            },
+            "code_checksum": {
+              "$ref": "#/definitions/Binary"
+            },
+            "next_code_checksum": {
+              "description": "Optional pre-announced successor binary. The product's current code must equal `code_checksum` or this checksum, at schedule, at apply and on every use. It is scheduled with the same notice as any rule change, so a reviewed, announced upgrade keeps the product usable when the product's admin migrates it. Omitted when absent (unchanged bytes).",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Binary"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "FeeRules": {
+          "description": "Reviewed product adapters, activated under the same proof-bound fee epoch.",
+          "type": "object",
+          "required": [
+            "products"
+          ],
+          "properties": {
+            "products": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/FeeProduct"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "GenericField": {
+          "type": "object",
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/GenericFieldKind"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "GenericFieldKind": {
+          "oneOf": [
+            {
+              "description": "A JSON integer of at least zero, or a Uint128 string of digits.",
+              "type": "object",
+              "required": [
+                "uint"
+              ],
+              "properties": {
+                "uint": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "A non-negative decimal string such as \"0.075\".",
+              "type": "object",
+              "required": [
+                "decimal"
+              ],
+              "properties": {
+                "decimal": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "true or false.",
+              "type": "object",
+              "required": [
+                "bool"
+              ],
+              "properties": {
+                "bool": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "A native denomination string that is not an address.",
+              "type": "object",
+              "required": [
+                "denom"
+              ],
+              "properties": {
+                "denom": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "One of these lowercase strings (at most 32 bytes each).",
+              "type": "object",
+              "required": [
+                "one_of"
+              ],
+              "properties": {
+                "one_of": {
+                  "type": "object",
+                  "required": [
+                    "values"
+                  ],
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "GenericFunds": {
+          "oneOf": [
+            {
+              "description": "New commitment: at least one coin; every attached coin is charged.",
+              "type": "object",
+              "required": [
+                "charged"
+              ],
+              "properties": {
+                "charged": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Free exit paying exactly one coin of this receipt denomination.",
+              "type": "object",
+              "required": [
+                "receipt"
+              ],
+              "properties": {
+                "receipt": {
+                  "type": "object",
+                  "required": [
+                    "denom"
+                  ],
+                  "properties": {
+                    "denom": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Free exit or claim with no attached coins. Only for messages that return value to the caller, never for ones that create value.",
+              "type": "object",
+              "required": [
+                "no_funds"
+              ],
+              "properties": {
+                "no_funds": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "GenericMessage": {
+          "description": "One reviewed message shape of a `generic` product.",
+          "type": "object",
+          "required": [
+            "funds",
+            "path"
+          ],
+          "properties": {
+            "fields": {
+              "description": "The keys the innermost object may carry, sorted by name, each with the only value type it accepts (or JSON null). Anything else, including free text, addresses, nested objects and arrays, is rejected.",
+              "default": [],
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/GenericField"
+              }
+            },
+            "funds": {
+              "$ref": "#/definitions/GenericFunds"
+            },
+            "path": {
+              "description": "Keys of nested single-key JSON objects, outermost first: `[\"deposit\"]` matches `{\"deposit\":{…}}`, `[\"account\",\"bond\"]` matches `{\"account\":{\"bond\":{…}}}`. No path may be a prefix of another.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "PendingFeeRulesUpdate": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "rules"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "rules": {
+              "$ref": "#/definitions/FeeRules"
+            }
+          },
+          "additionalProperties": false
+        },
+        "PendingProtocolFeeUpdate": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "protocol_fee_bps"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "protocol_fee_bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "deposit_attestation_digest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AttestationDigestResponse",
+      "type": "object",
+      "required": [
+        "digest"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "#/definitions/HexBinary"
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "HexBinary": {
+          "description": "This is a wrapper around Vec<u8> to add hex de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is similar to `cosmwasm_std::Binary` but uses hex. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        }
+      }
+    },
+    "deposit_status": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DepositStatusResponse",
+      "type": "object",
+      "required": [
+        "deposit_cap",
+        "deposits_in_window",
+        "emergency_exit_open",
+        "mimir_paused",
+        "open",
+        "strict_screening",
+        "window_blocks"
+      ],
+      "properties": {
+        "deposit_cap": {
+          "description": "Deposits per window (0: no cap) and the count in the current window.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "deposits_in_window": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "emergency_exit_open": {
+          "type": "boolean"
+        },
+        "guardian_paused_until": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "mimir_paused": {
+          "type": "boolean"
+        },
+        "open": {
+          "description": "A deposit with a regular attestation passes every switch now (the attestation itself and the proof are still checked).",
+          "type": "boolean"
+        },
+        "strict_screening": {
+          "type": "boolean"
+        },
+        "window_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "is_known_root": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "KnownRootResponse",
+      "type": "object",
+      "required": [
+        "known"
+      ],
+      "properties": {
+        "known": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "is_subwallet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubwalletResponse",
+      "type": "object",
+      "required": [
+        "registered"
+      ],
+      "properties": {
+        "registered": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Nullable_NodeResponse",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NodeResponse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeRelayerResponse": {
+          "type": "object",
+          "required": [
+            "address",
+            "linked"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "linked": {
+              "description": "True when the relayer also named this operator, so it may submit.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeResponse": {
+          "type": "object",
+          "required": [
+            "active",
+            "attestation_pubkey",
+            "bond",
+            "endpoint",
+            "last_active_height",
+            "operator",
+            "registered_height",
+            "relayers",
+            "status"
+          ],
+          "properties": {
+            "active": {
+              "description": "Active status and at least the current minimum bond (or the previous currency's minimum during its grace period).",
+              "type": "boolean"
+            },
+            "attestation_pubkey": {
+              "$ref": "#/definitions/Binary"
+            },
+            "bond": {
+              "$ref": "#/definitions/Coin"
+            },
+            "endpoint": {
+              "type": "string"
+            },
+            "last_active_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "operator": {
+              "type": "string"
+            },
+            "registered_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "relayers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NodeRelayerResponse"
+              }
+            },
+            "released_bond": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ReleasedBond"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "$ref": "#/definitions/NodeStatus"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeStatus": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "active"
+              ],
+              "properties": {
+                "active": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Voluntary exit. Relaying stopped; the bond stays slashable until claimed.",
+              "type": "object",
+              "required": [
+                "unbonding"
+              ],
+              "properties": {
+                "unbonding": {
+                  "type": "object",
+                  "required": [
+                    "claimable_height"
+                  ],
+                  "properties": {
+                    "claimable_height": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0.0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Removed by the DAO. Permanent for this operator address; the remaining bond is claimable after the unbonding period unless slashed.",
+              "type": "object",
+              "required": [
+                "removed"
+              ],
+              "properties": {
+                "removed": {
+                  "type": "object",
+                  "required": [
+                    "claimable_height"
+                  ],
+                  "properties": {
+                    "claimable_height": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0.0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "ReleasedBond": {
+          "description": "A bond in a previous currency, released by `Rebond`.",
+          "type": "object",
+          "required": [
+            "amount",
+            "claimable_height"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Coin"
+            },
+            "claimable_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "node_delegation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DelegationResponse",
+      "type": "object",
+      "required": [
+        "delegator",
+        "operator",
+        "pending_rewards",
+        "shares",
+        "tokens",
+        "unbonding"
+      ],
+      "properties": {
+        "delegator": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "pending_rewards": {
+          "description": "Earned and not yet credited (credited rewards: `node_rewards`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "shares": {
+          "description": "Shares of the pool's current generation (0 for a delegation of an ended generation, which is worth nothing).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Uint128"
+            }
+          ]
+        },
+        "tokens": {
+          "description": "Current value of the active delegation.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Coin"
+            }
+          ]
+        },
+        "unbonding": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UnbondingEntryResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        },
+        "UnbondingEntryResponse": {
+          "type": "object",
+          "required": [
+            "claimable_height",
+            "tokens"
+          ],
+          "properties": {
+            "claimable_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "tokens": {
+              "description": "Current value (after any slash).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Uint128"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "node_delegation_pool": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Nullable_DelegationPoolResponse",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DelegationPoolResponse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "definitions": {
+        "DelegationPool": {
+          "type": "object",
+          "required": [
+            "commission_bps",
+            "denom",
+            "generation",
+            "open",
+            "reward_denoms",
+            "shares",
+            "tokens",
+            "unbonding_generation",
+            "unbonding_shares",
+            "unbonding_tokens"
+          ],
+          "properties": {
+            "commission_bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "denom": {
+              "description": "The bond denomination the node and all its delegations are in.",
+              "type": "string"
+            },
+            "generation": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "open": {
+              "description": "Accepting new delegations.",
+              "type": "boolean"
+            },
+            "pending_commission": {
+              "description": "A commission increase waits one unbonding period.",
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/PendingCommission"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reward_denoms": {
+              "description": "Denominations with a delegator reward index.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "shares": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "tokens": {
+              "description": "Active delegated tokens and their shares (of `generation`).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Uint128"
+                }
+              ]
+            },
+            "unbonding_generation": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "unbonding_shares": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "unbonding_tokens": {
+              "description": "Unbonding delegated tokens and their shares (of `unbonding_generation`).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Uint128"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "DelegationPoolResponse": {
+          "type": "object",
+          "required": [
+            "commission_bps",
+            "operator",
+            "pool"
+          ],
+          "properties": {
+            "commission_bps": {
+              "description": "The commission in force now (a due increase counts).",
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "operator": {
+              "type": "string"
+            },
+            "pool": {
+              "$ref": "#/definitions/DelegationPool"
+            }
+          },
+          "additionalProperties": false
+        },
+        "PendingCommission": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "commission_bps"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "commission_bps": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "node_delegations": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DelegationsResponse",
+      "type": "object",
+      "required": [
+        "delegations"
+      ],
+      "properties": {
+        "delegations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DelegationResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "DelegationResponse": {
+          "type": "object",
+          "required": [
+            "delegator",
+            "operator",
+            "pending_rewards",
+            "shares",
+            "tokens",
+            "unbonding"
+          ],
+          "properties": {
+            "delegator": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "pending_rewards": {
+              "description": "Earned and not yet credited (credited rewards: `node_rewards`).",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            },
+            "shares": {
+              "description": "Shares of the pool's current generation (0 for a delegation of an ended generation, which is worth nothing).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Uint128"
+                }
+              ]
+            },
+            "tokens": {
+              "description": "Current value of the active delegation.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Coin"
+                }
+              ]
+            },
+            "unbonding": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UnbondingEntryResponse"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        },
+        "UnbondingEntryResponse": {
+          "type": "object",
+          "required": [
+            "claimable_height",
+            "tokens"
+          ],
+          "properties": {
+            "claimable_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "tokens": {
+              "description": "Current value (after any slash).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Uint128"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "node_guardian": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GuardianResponse",
+      "type": "object",
+      "required": [
+        "armed",
+        "max_pause_blocks"
+      ],
+      "properties": {
+        "armed": {
+          "type": "boolean"
+        },
+        "guardian": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_pause_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "paused_until": {
+          "description": "Deposits are paused below this height (absent when not paused).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "node_invites": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NodeInvitesResponse",
+      "type": "object",
+      "required": [
+        "admission",
+        "invites"
+      ],
+      "properties": {
+        "admission": {
+          "$ref": "#/definitions/Admission"
+        },
+        "invites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Admission": {
+          "description": "Who may register a node.",
+          "oneOf": [
+            {
+              "description": "Only operators invited by the DAO. The launch default.",
+              "type": "string",
+              "enum": [
+                "invite_only"
+              ]
+            },
+            {
+              "description": "Anyone with the minimum bond. One-way: admission never closes again.",
+              "type": "string",
+              "enum": [
+                "open"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "node_mimir": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MimirResponse",
+      "type": "object",
+      "required": [
+        "deposit_window_blocks",
+        "max_deposit_cap",
+        "min_nodes",
+        "values"
+      ],
+      "properties": {
+        "deposit_window_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "max_deposit_cap": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "min_nodes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "values": {
+          "description": "Applied values; 0 for a key never set.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MimirValue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "MimirKey": {
+          "type": "string",
+          "enum": [
+            "pause_deposits",
+            "strict_screening",
+            "deposit_cap"
+          ]
+        },
+        "MimirValue": {
+          "type": "object",
+          "required": [
+            "key",
+            "value"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/definitions/MimirKey"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "node_mimir_votes": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MimirVotesResponse",
+      "type": "object",
+      "required": [
+        "active_nodes",
+        "key",
+        "value",
+        "votes"
+      ],
+      "properties": {
+        "active_nodes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "key": {
+          "$ref": "#/definitions/MimirKey"
+        },
+        "value": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "votes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MimirVoteResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "MimirKey": {
+          "type": "string",
+          "enum": [
+            "pause_deposits",
+            "strict_screening",
+            "deposit_cap"
+          ]
+        },
+        "MimirVoteResponse": {
+          "type": "object",
+          "required": [
+            "active",
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "active": {
+              "description": "Only votes of active nodes count.",
+              "type": "boolean"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "node_registry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NodeRegistryResponse",
+      "type": "object",
+      "required": [
+        "active_status_nodes",
+        "admission",
+        "bond_update_notice_blocks",
+        "bonded",
+        "delegated",
+        "delegation_enabled",
+        "emergency_exit_height",
+        "emergency_exit_open",
+        "last_activity_height",
+        "max_active_nodes",
+        "max_attestation_validity_blocks",
+        "max_node_relayers",
+        "params",
+        "total_bonded"
+      ],
+      "properties": {
+        "active_status_nodes": {
+          "description": "Nodes with active status (bonded, not unbonding or removed).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "admission": {
+          "$ref": "#/definitions/Admission"
+        },
+        "bond_update_notice_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "bonded": {
+          "description": "Every bond, released bond and delegation held, per denomination.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "delegated": {
+          "$ref": "#/definitions/Coin"
+        },
+        "delegation_enabled": {
+          "description": "Delegation switch (phase B) and all delegated stake (active and unbonding), in the current bond denomination.",
+          "type": "boolean"
+        },
+        "emergency_exit_height": {
+          "description": "Height from which the emergency exit is open unless a node is active again before it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "emergency_exit_open": {
+          "type": "boolean"
+        },
+        "last_activity_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "legacy_bond": {
+          "description": "The previous bond currency while (and after) its grace period.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LegacyBond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_active_nodes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "max_attestation_validity_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "max_node_relayers": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "params": {
+          "$ref": "#/definitions/NodeParams"
+        },
+        "pending_bond_update": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PendingBondUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total_bonded": {
+          "description": "Bonds held by the contract in the current bond denomination, including unbonding and removed nodes. `bonded` lists every denomination.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Coin"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Admission": {
+          "description": "Who may register a node.",
+          "oneOf": [
+            {
+              "description": "Only operators invited by the DAO. The launch default.",
+              "type": "string",
+              "enum": [
+                "invite_only"
+              ]
+            },
+            {
+              "description": "Anyone with the minimum bond. One-way: admission never closes again.",
+              "type": "string",
+              "enum": [
+                "open"
+              ]
+            }
+          ]
+        },
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "LegacyBond": {
+          "description": "The minimum bond before the last currency switch, and until when it counts.",
+          "type": "object",
+          "required": [
+            "bond",
+            "valid_until_height"
+          ],
+          "properties": {
+            "bond": {
+              "$ref": "#/definitions/Coin"
+            },
+            "valid_until_height": {
+              "description": "Nodes bonded in `bond.denom` with at least `bond.amount` count as active below this height.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeParams": {
+          "type": "object",
+          "required": [
+            "bond",
+            "emergency_exit_blocks",
+            "unbonding_blocks"
+          ],
+          "properties": {
+            "bond": {
+              "description": "Current minimum bond per node. Amount and denomination change only through a DAO schedule with notice (`ScheduleBondUpdate`, `ScheduleBondDenomUpdate`).",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Coin"
+                }
+              ]
+            },
+            "emergency_exit_blocks": {
+              "description": "Blocks without a relay or heartbeat by an active node after which anyone may submit `Withdraw` and `CallSubwallet` directly. Fixed.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "unbonding_blocks": {
+              "description": "Blocks between `Unbond` (or a DAO removal) and `Claim`. Fixed.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "PendingBondUpdate": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "amount"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "description": "Set for a bond-currency switch; absent for an amount-only change.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "grace_blocks": {
+              "description": "Blocks after the apply during which bonds in the previous currency still count. Set only with `denom`.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "node_reward_epoch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Nullable_RewardEpoch",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RewardEpoch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "RewardEpoch": {
+          "description": "One epoch's stipend and the nodes active in it.",
+          "type": "object",
+          "required": [
+            "budget",
+            "present",
+            "settled"
+          ],
+          "properties": {
+            "budget": {
+              "description": "Drawn from the pool at the epoch's first node activity.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            },
+            "present": {
+              "description": "Nodes active in the epoch; final once the epoch has ended.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "settled": {
+              "description": "Nodes already paid their share (only after the epoch ended).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "node_reward_pool": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RewardPoolResponse",
+      "type": "object",
+      "required": [
+        "current_epoch",
+        "epoch_blocks",
+        "held",
+        "max_fee_share_bps",
+        "params",
+        "pool",
+        "update_notice_blocks"
+      ],
+      "properties": {
+        "current_epoch": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "current_epoch_record": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RewardEpoch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "epoch_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "held": {
+          "description": "Everything the reward system holds (pool, epoch budgets, credited).",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "max_fee_share_bps": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "params": {
+          "$ref": "#/definitions/RewardParams"
+        },
+        "pending_update": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PendingRewardUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pool": {
+          "description": "Unassigned: funds future stipends.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "update_notice_blocks": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "PendingRewardUpdate": {
+          "type": "object",
+          "required": [
+            "activation_height",
+            "params"
+          ],
+          "properties": {
+            "activation_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "params": {
+              "$ref": "#/definitions/RewardParams"
+            }
+          },
+          "additionalProperties": false
+        },
+        "RewardEpoch": {
+          "description": "One epoch's stipend and the nodes active in it.",
+          "type": "object",
+          "required": [
+            "budget",
+            "present",
+            "settled"
+          ],
+          "properties": {
+            "budget": {
+              "description": "Drawn from the pool at the epoch's first node activity.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            },
+            "present": {
+              "description": "Nodes active in the epoch; final once the epoch has ended.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "settled": {
+              "description": "Nodes already paid their share (only after the epoch ended).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "RewardParams": {
+          "type": "object",
+          "required": [
+            "fee_share_bps"
+          ],
+          "properties": {
+            "fee_share_bps": {
+              "description": "Share of each relayed action's protocol fee credited to the relaying node, in basis points (0 to 5,000).",
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0.0
+            },
+            "stipend_per_epoch": {
+              "description": "Drawn from the reward pool once per epoch in which any node is active, and split equally among the nodes active in that epoch. Sorted by denomination, at most four coins.",
+              "default": [],
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "node_rewards": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NodeRewardsResponse",
+      "type": "object",
+      "required": [
+        "address",
+        "claimable"
+      ],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "claimable": {
+          "description": "Credited and claimable now.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "presence": {
+          "description": "The epoch in which the node was last active and whose stipend share is not yet credited.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PresenceResponse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "PresenceResponse": {
+          "type": "object",
+          "required": [
+            "ended",
+            "epoch",
+            "share"
+          ],
+          "properties": {
+            "ended": {
+              "description": "The epoch is over: `share` is final and is paid at the node's next activity or claim.",
+              "type": "boolean"
+            },
+            "epoch": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "share": {
+              "description": "The node's equal share of the epoch's stipend (so far, if not ended).",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Coin"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "nodes": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NodesResponse",
+      "type": "object",
+      "required": [
+        "nodes"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeRelayerResponse": {
+          "type": "object",
+          "required": [
+            "address",
+            "linked"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "linked": {
+              "description": "True when the relayer also named this operator, so it may submit.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeResponse": {
+          "type": "object",
+          "required": [
+            "active",
+            "attestation_pubkey",
+            "bond",
+            "endpoint",
+            "last_active_height",
+            "operator",
+            "registered_height",
+            "relayers",
+            "status"
+          ],
+          "properties": {
+            "active": {
+              "description": "Active status and at least the current minimum bond (or the previous currency's minimum during its grace period).",
+              "type": "boolean"
+            },
+            "attestation_pubkey": {
+              "$ref": "#/definitions/Binary"
+            },
+            "bond": {
+              "$ref": "#/definitions/Coin"
+            },
+            "endpoint": {
+              "type": "string"
+            },
+            "last_active_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "operator": {
+              "type": "string"
+            },
+            "registered_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "relayers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NodeRelayerResponse"
+              }
+            },
+            "released_bond": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ReleasedBond"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "$ref": "#/definitions/NodeStatus"
+            }
+          },
+          "additionalProperties": false
+        },
+        "NodeStatus": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "active"
+              ],
+              "properties": {
+                "active": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Voluntary exit. Relaying stopped; the bond stays slashable until claimed.",
+              "type": "object",
+              "required": [
+                "unbonding"
+              ],
+              "properties": {
+                "unbonding": {
+                  "type": "object",
+                  "required": [
+                    "claimable_height"
+                  ],
+                  "properties": {
+                    "claimable_height": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0.0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "description": "Removed by the DAO. Permanent for this operator address; the remaining bond is claimable after the unbonding period unless slashed.",
+              "type": "object",
+              "required": [
+                "removed"
+              ],
+              "properties": {
+                "removed": {
+                  "type": "object",
+                  "required": [
+                    "claimable_height"
+                  ],
+                  "properties": {
+                    "claimable_height": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0.0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "ReleasedBond": {
+          "description": "A bond in a previous currency, released by `Rebond`.",
+          "type": "object",
+          "required": [
+            "amount",
+            "claimable_height"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Coin"
+            },
+            "claimable_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "note": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NoteResponse",
+      "type": "object",
+      "required": [
+        "block_height",
+        "commitment",
+        "encrypted_note",
+        "index",
+        "kind"
+      ],
+      "properties": {
+        "block_height": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "commitment": {
+          "type": "string"
+        },
+        "encrypted_note": {
+          "$ref": "#/definitions/Binary"
+        },
+        "index": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "kind": {
+          "$ref": "#/definitions/NoteKind"
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "NoteKind": {
+          "type": "string",
+          "enum": [
+            "reserve",
+            "control"
+          ]
+        }
+      }
+    },
+    "notes": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NotesResponse",
+      "type": "object",
+      "required": [
+        "notes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NoteResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Binary": {
+          "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+          "type": "string"
+        },
+        "NoteKind": {
+          "type": "string",
+          "enum": [
+            "reserve",
+            "control"
+          ]
+        },
+        "NoteResponse": {
+          "type": "object",
+          "required": [
+            "block_height",
+            "commitment",
+            "encrypted_note",
+            "index",
+            "kind"
+          ],
+          "properties": {
+            "block_height": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "commitment": {
+              "type": "string"
+            },
+            "encrypted_note": {
+              "$ref": "#/definitions/Binary"
+            },
+            "index": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "kind": {
+              "$ref": "#/definitions/NoteKind"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "nullifiers": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NullifiersResponse",
+      "type": "object",
+      "required": [
+        "nullifiers"
+      ],
+      "properties": {
+        "nullifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NullifierResponse"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "NullifierResponse": {
+          "type": "object",
+          "required": [
+            "index",
+            "nullifier"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "nullifier": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "quote_call_fees": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CallFeeQuoteResponse",
+      "type": "object",
+      "required": [
+        "policy_version",
+        "protocol_fee_bps",
+        "protocol_fees",
+        "relayer_fee_allowed",
+        "taxable_amounts"
+      ],
+      "properties": {
+        "execution_settlement": {
+          "description": "Only direct, authenticated FIN net-funding orders settle the exact proof-approved debit after execution. Their query is a preview.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "policy_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "protocol_fee_bps": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0.0
+        },
+        "protocol_fees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        },
+        "relayer_fee_allowed": {
+          "type": "boolean"
+        },
+        "taxable_amounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Coin"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Coin": {
+          "type": "object",
+          "required": [
+            "amount",
+            "denom"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/definitions/Uint128"
+            },
+            "denom": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "reserve_liability": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ReserveLiabilityResponse",
+      "type": "object",
+      "required": [
+        "balance",
+        "denom",
+        "liability",
+        "solvent"
+      ],
+      "properties": {
+        "balance": {
+          "description": "Bank balance minus relayer-node bonds held in this denomination.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Uint128"
+            }
+          ]
+        },
+        "denom": {
+          "type": "string"
+        },
+        "liability": {
+          "$ref": "#/definitions/Uint128"
+        },
+        "solvent": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "definitions": {
+        "Uint128": {
+          "description": "A thin wrapper around u128 that is using strings for JSON encoding/decoding, such that the full u128 range can be used for clients that convert JSON numbers to floats, like JavaScript and jq.\n\n# Examples\n\nUse `from` to create instances of this and `u128` to get the value out:\n\n``` # use cosmwasm_std::Uint128; let a = Uint128::from(123u128); assert_eq!(a.u128(), 123);\n\nlet b = Uint128::from(42u64); assert_eq!(b.u128(), 42);\n\nlet c = Uint128::from(70u32); assert_eq!(c.u128(), 70); ```",
+          "type": "string"
+        }
+      }
+    },
+    "tree": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TreeResponse",
+      "type": "object",
+      "required": [
+        "depth",
+        "next_index",
+        "next_nullifier_index",
+        "root",
+        "root_sequence"
+      ],
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0.0
+        },
+        "next_index": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "next_nullifier_index": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "root": {
+          "type": "string"
+        },
+        "root_sequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

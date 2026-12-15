@@ -1,0 +1,16 @@
+[Unit]
+Description=Redacted Strict box: rolling resync of THORNode (a new state sync beside the running one, keeping the own-funds index)
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+# Root: it starts and stops THORNode's containers and swaps THORNode's data directories. Hours: the state sync and the index's catch-up.
+ExecStart=/opt/redacted-hops/rolling-resync.sh
+Environment=BOX_HOME=/opt/redacted-hops
+UMask=0022
+TimeoutStartSec=72h
+# POST-REVIEW2-FIX node: a stop reaches the script alone (its children, Docker's CLI among them, finish their step), which removes its
+# second THORNode before the switch and lets a switch it is in finish (minutes) before it ends.
+KillMode=mixed
+TimeoutStopSec=15min

@@ -1,0 +1,11 @@
+{
+  "schedule_canary_withdraw": {
+    "activation_height": 1000300,
+    "coins": [
+      {
+        "amount": "1000000",
+        "denom": "rune"
+      }
+    ]
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExecuteMsg",
+  "oneOf": [
+    {
+      "description": "DAO sender and k-of-n co-signature (kind 1, `nonce_or_id` = `forward_nonce`): execute `msg` on `contract_addr` now, as this contract, with the funds attached. For the proxy's own admin actions, which carry their own notices inside the proxy. Never this contract.",
+      "type": "object",
+      "required": [
+        "forward"
+      ],
+      "properties": {
+        "forward": {
+          "type": "object",
+          "required": [
+            "contract_addr",
+            "cosign",
+            "msg"
+          ],
+          "properties": {
+            "contract_addr": {
+              "type": "string"
+            },
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            },
+            "msg": {
+              "$ref": "#/definitions/Binary"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO sender and k-of-n co-signature (kind 2, `nonce_or_id` = the id the item gets).",
+      "type": "object",
+      "required": [
+        "schedule"
+      ],
+      "properties": {
+        "schedule": {
+          "type": "object",
+          "required": [
+            "action",
+            "cosign"
+          ],
+          "properties": {
+            "action": {
+              "$ref": "#/definitions/Action"
+            },
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "DAO sender and k-of-n co-signature (kind 3, `nonce_or_id` = the item id, `payload_digest` = `SHA-256(CE(action))` of the stored item, the payload its `schedule` co-signature signed; the same co-signature as `cancel_by_cosigners`): cancel a pending item. Errata E-30: the DAO's vote alone, which a secp256k1 break could forge, never cancels (it could cancel a pending rescue migration that the co-signers cannot schedule again without the DAO), and the co-signers sign the action they are shown, so a front end that mislabels an item gets no usable signature. A co-signer recomputes `payload_digest` from the displayed action; `item_digest` is a cross-check, not the source of truth.",
+      "type": "object",
+      "required": [
+        "cancel"
+      ],
+      "properties": {
+        "cancel": {
+          "type": "object",
+          "required": [
+            "cosign",
+            "id"
+          ],
+          "properties": {
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Any sender with a k-of-n co-signature (kind 3, the item id and `SHA-256(CE(action))` of the stored item; errata E-30): cancel a pending item.",
+      "type": "object",
+      "required": [
+        "cancel_by_cosigners"
+      ],
+      "properties": {
+        "cancel_by_cosigners": {
+          "type": "object",
+          "required": [
+            "cosign",
+            "id"
+          ],
+          "properties": {
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Anyone: execute a pending item that is due (`delay_blocks` after scheduling) and not expired (within 100,800 blocks after that).",
+      "type": "object",
+      "required": [
+        "execute"
+      ],
+      "properties": {
+        "execute": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Any sender with `emergency_threshold` co-signatures (kind 4, `nonce_or_id` = the item id, `payload_digest` = `SHA-256(CE(action))` of the stored item, the payload its `schedule` co-signature signed; errata E-30): execute at once a pending `Migrate` of a contract to a code registered by `RegisterRescueCode` at least one delay earlier. Errata E-10: register only the exit-only rescue build (`hops-proxy --features rescue`); after an emergency migration every other change of that contract waits the full delay from the moment of activation.",
+      "type": "object",
+      "required": [
+        "emergency_execute"
+      ],
+      "properties": {
+        "emergency_execute": {
+          "type": "object",
+          "required": [
+            "cosign",
+            "id"
+          ],
+          "properties": {
+            "cosign": {
+              "$ref": "#/definitions/CoSign"
+            },
+            "id": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "definitions": {
+    "Action": {
+      "description": "What the DAO can schedule. A migration or an admin change needs this contract to be the target's wasm admin, when scheduled and when executed, and executes only while the target's generation is unchanged (TL-01).",
+      "oneOf": [
+        {
+          "description": "CE `u8(1) ‖ str(contract_addr) ‖ u64(new_code_id) ‖ bytes(msg)`.",
+          "type": "object",
+          "required": [
+            "migrate"
+          ],
+          "properties": {
+            "migrate": {
+              "type": "object",
+              "required": [
+                "contract_addr",
+                "msg",
+                "new_code_id"
+              ],
+              "properties": {
+                "contract_addr": {
+                  "type": "string"
+                },
+                "msg": {
+                  "$ref": "#/definitions/Binary"
+                },
+                "new_code_id": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "CE `u8(2) ‖ str(contract_addr) ‖ str(admin)`.",
+          "type": "object",
+          "required": [
+            "update_admin"
+          ],
+          "properties": {
+            "update_admin": {
+              "type": "object",
+              "required": [
+                "admin",
+                "contract_addr"
+              ],
+              "properties": {
+                "admin": {
+                  "type": "string"
+                },
+                "contract_addr": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "CE `u8(3) ‖ str(contract_addr)`.",
+          "type": "object",
+          "required": [
+            "clear_admin"
+          ],
+          "properties": {
+            "clear_admin": {
+              "type": "object",
+              "required": [
+                "contract_addr"
+              ],
+              "properties": {
+                "contract_addr": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "CE `u8(4) ‖ str(dao) ‖ u32(n) ‖ bytes(cosigner)* ‖ u32(cosign_threshold) ‖ u32(emergency_threshold) ‖ u64(delay_blocks)`. Never through the rescue lane.",
+          "type": "object",
+          "required": [
+            "update_config"
+          ],
+          "properties": {
+            "update_config": {
+              "type": "object",
+              "required": [
+                "cosign_threshold",
+                "cosigners",
+                "dao",
+                "delay_blocks",
+                "emergency_threshold"
+              ],
+              "properties": {
+                "cosign_threshold": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                },
+                "cosigners": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "dao": {
+                  "type": "string"
+                },
+                "delay_blocks": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                },
+                "emergency_threshold": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "CE `u8(5) ‖ u64(code_id) ‖ b32(checksum)`: the code becomes usable by the rescue lane once this executes (after the delay).",
+          "type": "object",
+          "required": [
+            "register_rescue_code"
+          ],
+          "properties": {
+            "register_rescue_code": {
+              "type": "object",
+              "required": [
+                "checksum",
+                "code_id"
+              ],
+              "properties": {
+                "checksum": {
+                  "type": "string"
+                },
+                "code_id": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Binary": {
+      "description": "Binary is a wrapper around Vec<u8> to add base64 de/serialization with serde. It also adds some helper methods to help encode inline.\n\nThis is only needed as serde-json-{core,wasm} has a horrible encoding for Vec<u8>. See also <https://github.com/CosmWasm/cosmwasm/blob/main/docs/MESSAGE_TYPES.md>.",
+      "type": "string"
+    },
+    "CoSign": {
+      "description": "A k-of-n co-signature: `signatures[i]` is by key `signers[i]` (strictly increasing key indices) over the message's digest.",
+      "type": "object",
+      "required": [
+        "expiry_height",
+        "signatures",
+        "signers"
+      ],
+      "properties": {
+        "expiry_height": {
+          "description": "`now ≤ expiry_height ≤ now + 600`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Binary"
+          }
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0.0
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

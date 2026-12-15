@@ -1,0 +1,11 @@
+[Unit]
+Description=Redacted Strict box: rolling resync when due (BOX_RESYNC_DAYS), checked daily at night
+
+[Timer]
+# 03:00 UTC, plus up to an hour at random (operators' boxes do not all resync at the same minute); a missed night is caught up.
+OnCalendar=*-*-* 03:00:00 UTC
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

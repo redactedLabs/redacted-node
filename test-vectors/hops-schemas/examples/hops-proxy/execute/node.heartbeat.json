@@ -1,0 +1,10 @@
+{
+  "node": {
+    "heartbeat": {
+      "auth": {
+        "signature": "ZXhhbXBsZSBieXRlcw==",
+        "signed_height": 1000300
+      }
+    }
+  }
+}

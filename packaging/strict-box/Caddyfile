@@ -1,0 +1,27 @@
+# TLS and the only way in to the Strict node of this box: /private-api/hops/v1/ to the node's Unix socket (hops.caddy, which
+# packaging/nginx-hops-api.conf mirrors for a host with nginx). Privacy rule N1 (spec §8.4): no access log exists (none is
+# configured), and the proxy's own error lines, which would carry a client's address and a path, are left out.
+#
+# The certificate is obtained and renewed by Caddy itself for BOX_DOMAIN: the name must point at this server, and ports 80 and
+# 443 must be open to the internet. Status pages check https://BOX_DOMAIN/private-api/hops/v1/health.
+
+{
+	# Caddy runs on the host's network: its admin interface would listen on this host for any local account. Off; a changed
+	# Caddyfile reaches Caddy by starting its container again (install.sh does).
+	admin off
+
+	log {
+		exclude http.log.error
+	}
+}
+
+{$BOX_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+
+	import /etc/caddy/hops.caddy
+
+	# Nothing else is served on this name.
+	handle {
+		respond "Not found" 404
+	}
+}

@@ -1,0 +1,68 @@
+[Unit]
+Description=Redacted REST relayer node
+After=network-online.target redacted-node@%i.socket
+Wants=network-online.target
+# The API is served only on the socket of redacted-node@%i.socket
+# (/run/redacted-node/api.sock, mode 0660, group redacted-node-api), passed as the
+# listening descriptor; the bootstrap refuses to serve without it.
+Requires=redacted-node@%i.socket
+
+[Service]
+Type=simple
+User=redacted-node
+Group=redacted-node
+WorkingDirectory=/opt/redacted-node/releases/%i/source
+ExecStart=/opt/redacted-node/releases/%i/runtime/bin/node /opt/redacted-node/releases/%i/bootstrap.cjs --relay
+# Signer keys: the primary and the three additional signers of the official
+# four-signer node (runtime.json expectedRelayerAddress and
+# expectedAdditionalRelayerAddresses, in that order). The node's
+# deposit-attestation key (K mode). Ozone's API key, if its online API needs one.
+LoadCredential=relayer.key:/etc/redacted-node/relayer.key
+LoadCredential=relayer-2.key:/etc/redacted-node/relayer-2.key
+LoadCredential=relayer-3.key:/etc/redacted-node/relayer-3.key
+LoadCredential=relayer-4.key:/etc/redacted-node/relayer-4.key
+LoadCredential=attestation.key:/etc/redacted-node/attestation.key
+LoadCredential=ozone-api.key:/etc/redacted-node/ozone-api.key
+# The operator key, read only with REDACTED_NODE_REJECT_VOTE_SENDER=operator (reject
+# votes from the operator; the default sends them from a linked relayer account
+# and never needs it).
+LoadCredential=operator.key:/etc/redacted-node/operator.key
+# Empty defaults: a credential file that does not exist is then not fatal. The
+# bootstrap reads only the signer keys runtime.json names, requires
+# attestation.key in K mode, treats an empty ozone-api.key as "no key" and reads
+# operator.key only when runtime.json sets REDACTED_NODE_REJECT_VOTE_SENDER=operator.
+# relayer.key has no default: it is always required.
+SetCredential=relayer-2.key:
+SetCredential=relayer-3.key:
+SetCredential=relayer-4.key:
+SetCredential=attestation.key:
+SetCredential=ozone-api.key:
+SetCredential=operator.key:
+Environment=PATH=/opt/redacted-node/releases/%i/runtime/bin:/usr/bin:/bin
+Environment=LANG=C.UTF-8
+UnsetEnvironment=NODE_OPTIONS DATABASE_URL REDACTED_RELAYER_KEY RELAYER_KEYS REDACTED_RELAYER_ADDITIONAL_KEYS REDACTED_NODE_ATTESTATION_KEY REDACTED_SCREENING_OZONE_API_KEY REDACTED_NODE_OPERATOR_KEY
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# Registration-sponsor journal, the screening record plus Ozone state, and the
+# intents of relays that failed on-chain (kept until their proofs expire).
+StateDirectory=redacted-node/sponsorship redacted-node/screening redacted-node/relay
+StateDirectoryMode=0700
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+TasksMax=128
+MemoryMax=1536M
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

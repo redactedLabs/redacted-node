@@ -1,0 +1,26 @@
+{
+ "spec": "bunker/12-strict-spec.md",
+ "files": {
+  "accounts.json": "d48128747384b09384309e67aca2f83e033e44d03241af3cd576dbeae3b52b69",
+  "attestation.json": "25917a90030db53ae014455fb1a3f9345570555cf8f99796472b3dbcfcd9a259",
+  "backup.json": "831fae06d1a1235512f2fb0b9062e9b2df85a07e00af1d65785d3d455d785fe7",
+  "canaries.json": "9d3adeb47a7c651914e6c353b73e40a27e74460a99076e217ab9a67e3cc46f3f",
+  "faerie_gold.json": "4ba39f1ee250143120bd163399c72308f4ee9e94b77c54cef98c08f66a937418",
+  "keys.json": "fd632406cc951c6d63b6f6b8ddb9b44d2eb76a246181aa146483c9433e1aa27d",
+  "notes.json": "7bdb1607cb5e4d8a27c810122bc13d394738d255f31659fd703c7098ffb5ad7a",
+  "phrase.json": "d04161fb2a55c9f657ae16a7d4141aae6abcd4dd4c54905fb2ef6421c130cfac",
+  "primitives.json": "4e2d9d0a0fa3be7c3d53b3ade7b407122a86391cfaf883604ace3d69af6f989a",
+  "rng.json": "cf20456373e8a48e7451fc0b3e066005e1bf0fa2372bba7393511e225417526f",
+  "signatures.json": "f4333bb415017971a518980fa60e8f9993312db07db739270ae03d43450ac81a",
+  "spend.json": "38cb37c487ff5336e2db8e02e7c808c338b3d457b2014661a44e12a45472591b",
+  "transition.json": "2409bf9d94816842141c660499f5a1ae512ec3e6103be8ba12eb690db2b1e228",
+  "tree.json": "115e3673ce25c84ad5f42c048727231b3fd4ab3bce0b117272983f5a5a80b08f",
+  "wallet.json": "e2afbe2bc1375095fb93e8cca415a23dc7461c94d45ad6d33f60f4d5846fe41c",
+  "wallet_eip191.json": "13e2077e3d8507d5fdaa2ef3fd34b76a6dde74a4597837e342de86efda0610a9",
+  "wallet_passkey.json": "4c797d17d2a1e42f2439024b848e2206801996239f8a6c5ac56ac7777cad46e5",
+  "wallet_transition.json": "d36919d6941a869da781e01413a0395ac4381d8eb4f4a1b06cfa44465e8f4b62",
+  "wallet_transition_eip191.json": "50446bc85df4886043751dce5fd77e7d24dbe9dfa57c434d5c666b67feb03655"
+ },
+ "checks": "run gen/run_all.sh: Python self-tests, OpenSSL and argon2 CLI cross-checks, Rust re-derivation",
+ "generator": "hops-strict-v1-vectors/1"
+}

@@ -1,0 +1,9 @@
+{
+  "canary_claim": {
+    "soundness": {
+      "index": 1,
+      "level": "production",
+      "public_inputs": "ZXhhbXBsZSBieXRlcw=="
+    }
+  }
+}

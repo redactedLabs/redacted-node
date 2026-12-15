@@ -1,0 +1,42 @@
+{
+  "policy_update": {
+    "account": "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9",
+    "expiry_height": 1000300,
+    "key": "full",
+    "nonce": 1,
+    "ops": [
+      {
+        "enable_owner_policy": {
+          "policy": {
+            "allow": {
+              "bank": [
+                "thor1zksfggfhkmzf55hcxd2u5wqhdr4xg8s7sg0vj9"
+              ],
+              "thor": "deny",
+              "wasm": []
+            },
+            "max_relayer_fee": {
+              "amount": "1000000",
+              "denom": "rune"
+            },
+            "send": [
+              {
+                "capacity": "1000000",
+                "denom": "rune",
+                "refill_per_block": "1000000"
+              }
+            ],
+            "trade": [
+              {
+                "capacity": "1000000",
+                "denom": "rune",
+                "refill_per_block": "1000000"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "signature": "ZXhhbXBsZSBieXRlcw=="
+  }
+}

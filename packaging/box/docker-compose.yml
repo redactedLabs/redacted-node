@@ -1,0 +1,162 @@
+# Node-in-a-box: the data plane of a node with its own index (REDACTED_NODE_INDEX=own).
+#
+#   thornode      THORChain's own image as a full node that is no validator, with the transaction indexer on (kv),
+#                 every event indexed and no pruning, started from a published snapshot (README.md, "Snapshots").
+#   timescaledb   Midgard's database.
+#   midgard       Midgard, fed by thornode and by a published blockstore.
+#   caddy         TLS for the node's public endpoint, with certificates obtained automatically.
+#
+# The Redacted node itself is the systemd package of this repository, installed on the host (install.sh); caddy reaches
+# it over its Unix socket. Everything else listens on this host only (127.0.0.1) or on the compose network, except caddy,
+# which binds ports 80 and 443 on the host's network.
+#
+# The image versions are THORChain's own, pinned the way its node-launcher pins them (thornode-stack/mainnet.yaml and
+# midgard/values.yaml): a tag and the digest of that tag, which Docker checks. Change a version and its digest together.
+#
+# Not yet run on a real server. Read README.md first.
+name: redacted-box
+
+services:
+  thornode:
+    image: registry.gitlab.com/thorchain/thornode:mainnet-3.22.0@sha256:388ce2c8f18f90ff6dc85a1158e0ba91708dc938388d396caa0261a80a94ca16
+    restart: unless-stopped
+    stop_grace_period: 2m
+    # The image's own default command, spelled out: /scripts/fullnode.sh starts a node that is no validator.
+    command: ["/scripts/fullnode.sh"]
+    environment:
+      NET: mainnet
+      CHAIN_ID: thorchain-1
+      # THORNode's own defaults, named so that a reader sees what the screening needs: no pruning, no state sync.
+      # The transaction indexer is CometBFT's "kv", which indexes every event; THORNode's config.toml template fixes it.
+      THOR_COSMOS_PRUNING: nothing
+      THOR_COSMOS_MIN_RETAIN_BLOCKS: "0"
+      THOR_AUTO_STATE_SYNC_ENABLED: "false"
+      THOR_COSMOS_STATE_SYNC_SNAPSHOT_INTERVAL: "0"
+    volumes:
+      - ${BOX_DATA:?set BOX_DATA in .env}/thornode:/root/.thornode
+    ports:
+      # The tracing RPC the node reads (tx_search, block_search, block_results) and THORNode's API: this host only.
+      - "127.0.0.1:27147:27147"
+      - "127.0.0.1:1317:1317"
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    # Healthy means the RPC answers, as node-launcher's probes ask (an httpGet on /status). Whether the node has caught up is what
+    # `install.sh status` tells.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:27147/status > /dev/null"]
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 15m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  timescaledb:
+    image: timescale/timescaledb:2.13.0-pg15@sha256:6c0bb004b53a00ad4422b18123bce5fe7bf33c37b017b055338d07719be76730
+    restart: unless-stopped
+    stop_grace_period: 1m
+    # THORChain's settings for Midgard's database (node-launcher, midgard/templates/statefulset.yaml).
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - plan_cache_mode=force_custom_plan
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_USER: midgard
+      POSTGRES_PASSWORD: ${BOX_DB_PASSWORD:?set BOX_DB_PASSWORD in .env}
+    shm_size: 1gb
+    volumes:
+      - ${BOX_DATA}/timescaledb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U midgard"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  midgard:
+    image: registry.gitlab.com/thorchain/midgard:2.34.0@sha256:f7df4bd0f3771cd233992a4e35e1228192b67f6453709ad190e6acbb6d463af4
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      thornode:
+        condition: service_started
+    # The image's own command, with the configuration install.sh renders (midgard-config.json: node-launcher's
+    # midgard/templates/configmap.yaml, with the database on this compose network). Midgard stops when THORNode's RPC does not answer yet (after a
+    # restore it takes a while to), and starts again by itself: the restart policy is the wait.
+    command: ["./midgard", "/config.json"]
+    environment:
+      MIDGARD_GENESIS_LOCAL: /blockstore/genesis.json
+      MIDGARD_GENESIS_INITIAL_BLOCK_HEIGHT: "4786560"
+      MIDGARD_GENESIS_INITIAL_BLOCK_HASH: 9B86543A5CF5E26E3CE93C8349B2EABE5E238DFFC9EBE8EC6207FE7178FF27AC
+      MIDGARD_BLOCKSTORE_LOCAL: /blockstore
+      MIDGARD_BLOCKSTORE_REMOTE: ${BOX_MIDGARD_BLOCKSTORE_REMOTE:-https://snapshots.ninerealms.com/snapshots/midgard-blockstore/}
+    volumes:
+      - ./midgard-config.json:/config.json:ro
+      - ${BOX_DATA}/midgard-blockstore:/blockstore
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - -T 20 localhost:8080/v2/health | grep -q '\"inSync\": true'"]
+      interval: 30s
+      timeout: 25s
+      retries: 5
+      start_period: 10m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2.11.4@sha256:0c994536bddb66445885237f1a5dcc1916bccea922661c76b4e9fc24061f9b52
+    restart: unless-stopped
+    # The host's own network: Caddy binds 80 and 443 itself (TCP, and UDP for HTTP/3), so the host's firewall governs them as for any service, and
+    # every client reaches it with its own address, IPv6 included (a published port would show an IPv6 client as the bridge's gateway, and one
+    # address would then stand for all of them in the node's limits). It talks to nothing on the compose network: only to the node's socket.
+    network_mode: host
+    environment:
+      BOX_DOMAIN: ${BOX_DOMAIN:?set BOX_DOMAIN in .env}
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    # The node's socket is owned by the group redacted-node-api (mode 0660): caddy joins that group, and nothing else
+    # about the node is visible to it.
+    group_add:
+      - "${REDACTED_API_GID:?set REDACTED_API_GID in .env}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /run/redacted-node:/run/redacted-node:ro
+      - ${BOX_DATA}/caddy/data:/data
+      - ${BOX_DATA}/caddy/config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
