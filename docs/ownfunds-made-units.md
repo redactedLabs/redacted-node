@@ -379,7 +379,7 @@ and the property file runs their sequence shapes (`ownFunds.property.test.ts`, t
   takes as own, of a coin no market prices, only free units and the made units of a self-only contract (the DAO's list: their counts
   are the contract's rule, not a counterparty's). Other made units stay own where they are (I1 at their maker: handed back, sold back,
   redeemed); shielded, they take the path of a third party's money: R, the hourly cap, and incident mode's floor. `unattested` in the
-  reading names them and `ownAmountsOf` leaves them out; a Strict return's debit names only the attested part (`reserveDebits`).
+  reading names them and `ownAmountsOf` leaves them out; a return's debit names only the attested part (`reserveDebits`).
   Which way it errs: toward waiting, for the made units of contracts not on the list (FIN's fills, an app's receipts) moved into the
   Reserve; bound: those units; with R at its start value 0 they do not wait, only the cap and incident mode apply. This reverses the
   owner's decision of 30.11.2026 for P2's move into the Reserve (C8) for such receipts and needs the owner's word. The exact rule that
@@ -903,7 +903,7 @@ its dust histories at two cycles.
 
 ### 1.15 Owner's decision of 2026-12-06: bond positions
 
-A Strict Spending account can bond RUNE to a node (`BOND:<node>`) and unbond it (`UNBOND:<node>:<amount>`). The RUNE that comes back is
+A Spending account can bond RUNE to a node (`BOND:<node>`) and unbond it (`UNBOND:<node>:<amount>`). The RUNE that comes back is
 own when it goes into the Reserve, as a RUNEPool withdrawal is. Made units are not involved: a bond is RUNE in and RUNE out. The rule
 lives in the position part of the replay (`ownFunds.ts` header, "bond positions"; `fundingSources.ts`):
 

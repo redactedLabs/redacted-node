@@ -1,5 +1,5 @@
 [Unit]
-Description=Redacted Strict (HOPS) node
+Description=Redacted node
 # The API is served only on the socket of redacted-hops.socket (/run/redacted-node/api.sock, mode 0660, group
 # redacted-node-api), passed as the listening descriptor; the bootstrap refuses to serve without it. THORNode runs in the
 # box's Docker stack (packaging/strict-box), reached on 127.0.0.1.

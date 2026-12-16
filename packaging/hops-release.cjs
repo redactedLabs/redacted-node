@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { assertRootOwnedRelease } = require('./release.cjs');
 
-// The release of the HOPS Strict node (src/hops/main.ts), staged as the K node's release is (release.cjs): the source
+// The release of the Redacted node (src/hops/main.ts), staged as the K node's release is (release.cjs): the source
 // files the service, its signer process and the operator tool load, the packaging files that start and check it, and a
 // manifest that binds each by its SHA-256. The service's bootstrap (hops-bootstrap.cjs) verifies every file against the
 // manifest before anything runs, and refuses a release another account than root can change.
@@ -57,7 +57,7 @@ const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file
 
 function verifyHopsRelease(directory) {
   const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'release.json'), 'utf8'));
-  assert.equal(manifest.edition, 'hops-strict', 'Release: not a Strict node release');
+  assert.equal(manifest.edition, 'hops-strict', 'Release: not a Redacted node release');
   const sources = hopsSourceFiles(path.join(directory, 'source'));
   const expected = [...sources.map((file) => `source/${file}`), ...hopsRuntimeFiles].sort();
   assert.deepEqual(Object.keys(manifest.files).sort(), expected, 'Release: unexpected release file list');

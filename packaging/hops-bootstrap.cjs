@@ -6,7 +6,7 @@ const { verifyHopsRelease, assertRootOwnedRelease } = require('./hops-release.cj
 const { readDedicatedCredential, readOzoneApiKey } = require('./credential-policy.cjs');
 const { readPin, checkPinnedVerifier } = require('./independent-verifier.cjs');
 
-// The HOPS Strict node's start under systemd (redacted-hops.service): the K node's bootstrap rules (bootstrap.cjs) for
+// The Redacted node's start under systemd (redacted-hops.service): the K node's bootstrap rules (bootstrap.cjs) for
 // the Strict service. Before anything of the node runs it checks
 //   - the pinned Node.js on linux-x64, the release file by file against its manifest (hops-release.cjs), and that no
 //     account but root can change the release;
@@ -29,10 +29,10 @@ const SECRET_NAME = /SECRET|PASSWORD|MNEMONIC|PRIVATE|TOKEN/;
 // `verifierPin` and `platform` are the release's pin and this machine's (tests pass their own).
 function checkSettings(env, { verifierPin = () => readPin(__dirname), platform = `${process.platform}-${process.arch}` } = {}) {
   for (const name of FORBIDDEN_SETTINGS) {
-    assert(env[name] === undefined || env[name] === '', `Runtime: ${name} is not a setting of the Strict node (the unit's credentials and socket provide it); remove it from hops.env`);
+    assert(env[name] === undefined || env[name] === '', `Runtime: ${name} is not a setting of the Redacted node (the unit's credentials and socket provide it); remove it from hops.env`);
   }
   for (const name of Object.keys(env)) {
-    assert(!SECRET_NAME.test(name), `Runtime: ${name} looks like a secret; the Strict node takes secrets only as the unit's credentials`);
+    assert(!SECRET_NAME.test(name), `Runtime: ${name} looks like a secret; the Redacted node takes secrets only as the unit's credentials`);
   }
   for (const name of ['REDACTED_CHAIN_ID', 'REDACTED_RPC', 'REDACTED_PROXY', 'HOPS_NODE_OPERATOR', 'HOPS_INDEPENDENT_VERIFIER']) {
     assert(env[name], `Runtime: ${name} is required (hops.env)`);
@@ -75,7 +75,7 @@ function start() {
   checkSettings(env);
   const source = path.join(__dirname, 'source');
   if (check) {
-    console.log(`Strict node release ${manifest.sourceCommit} verified (${Object.keys(manifest.files).length} files); settings checked`);
+    console.log(`Redacted node release ${manifest.sourceCommit} verified (${Object.keys(manifest.files).length} files); settings checked`);
     return;
   }
   const fd = inheritedSocket(env, process.pid);

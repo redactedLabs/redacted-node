@@ -8,7 +8,7 @@ const { stageHopsRelease, verifyHopsRelease, importClosure, hopsRuntimeFiles, en
 const { checkSettings, inheritedSocket, FORBIDDEN_SETTINGS, SAFE_REASON } = require('./hops-bootstrap.cjs');
 const { PIN_FILE, PLATFORMS, parsePin, readPin, checkPinnedVerifier, sha256 } = require('./independent-verifier.cjs');
 
-// The Strict node's release (hops-release.cjs) and its start under systemd (hops-bootstrap.cjs, redacted-hops.service and
+// The Redacted node's release (hops-release.cjs) and its start under systemd (hops-bootstrap.cjs, redacted-hops.service and
 // .socket, hops-install-linux.sh). The start itself needs Linux, the pinned Node.js and systemd: what runs here is its every
 // check against stand-ins, the staged release, and the operator tool run from a staged copy.
 const repository = path.resolve(__dirname, '..');
@@ -59,7 +59,7 @@ test('release: staged once, every file bound by its hash, a change or an extra l
   const other = path.join(dir, 'k');
   fs.mkdirSync(other);
   fs.writeFileSync(path.join(other, 'release.json'), JSON.stringify({ files: {} }));
-  assert.throws(() => verifyHopsRelease(other), /not a Strict node release/);
+  assert.throws(() => verifyHopsRelease(other), /not a Redacted node release/);
 }));
 
 test('release: the operator tool runs from a staged copy (its verified source, its own ts-node) and makes a chain key', () => scratch((dir) => {

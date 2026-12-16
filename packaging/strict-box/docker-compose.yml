@@ -1,10 +1,10 @@
-# Strict node in a box: the data plane of a Strict node (docs/OPERATOR-GUIDE-STRICT.md).
+# Redacted node in a box: the data plane of a Redacted node (docs/OPERATOR-GUIDE-STRICT.md).
 #
 #   thornode   THORChain's own image as a full node that is no validator, started by THORNode's own state sync, with the
-#              transaction index on and pruned to what the Strict node needs (thornode-start.sh says what and why).
+#              transaction index on and pruned to what the Redacted node needs (thornode-start.sh says what and why).
 #   caddy      TLS for the node's public endpoint (certificates obtained and renewed automatically), no access log.
 #
-# The Strict node itself is the systemd package of this repository (packaging/redacted-hops.service, installed on the host by
+# The Redacted node itself is the systemd package of this repository (packaging/redacted-hops.service, installed on the host by
 # install.sh); caddy reaches it over its Unix socket. THORNode listens on this host only (127.0.0.1); caddy binds 80 and 443
 # on the host's own network. Nothing else is published.
 #
@@ -37,7 +37,7 @@ services:
       THOR_TENDERMINT_LOG_LEVEL: info
       # The RPC's request limit (thornode-start.sh): a relay's dry run sends its proofs hex-encoded, above CometBFT's 1 MB.
       BOX_RPC_MAX_BODY_BYTES: ${BOX_RPC_MAX_BODY_BYTES:-10000000}
-      # The history the Strict node needs (thornode-start.sh): app state of one day, blocks per BOX_HISTORY (the window of 129,600 by
+      # The history the Redacted node needs (thornode-start.sh): app state of one day, blocks per BOX_HISTORY (the window of 129,600 by
       # default: the own-funds index carries what is older, docs/OPERATOR-GUIDE-STRICT.md "Disk and pruning"), the index list.
       BOX_STATE_KEEP_RECENT: ${BOX_STATE_KEEP_RECENT:-14400}
       BOX_MIN_RETAIN_BLOCKS: ${BOX_MIN_RETAIN_BLOCKS:-129600}

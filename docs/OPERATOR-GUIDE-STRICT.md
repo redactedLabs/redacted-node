@@ -1,6 +1,6 @@
-# Operator guide: Redacted Strict node
+# Operator guide: Redacted node
 
-A Strict node relays users' private actions, attests deposits and own-money returns, and watches every proof that lands on
+A Redacted node relays users' private actions, attests deposits and own-money returns, and watches every proof that lands on
 chain (spec `12-strict-spec.md` §8 with its errata). This guide sets one up on one server with one command, and covers keys,
 registration, daily operation, rotation, upgrades, incidents and leaving. What the node does inside, every setting and the API:
 `docs/hops-node.md`. The short path through this guide, every command in order: `docs/QUICKSTART.md`.
@@ -11,7 +11,7 @@ registration, daily operation, rotation, upgrades, incidents and leaving. What t
 | --- | --- | --- |
 | THORNode | Docker (`redacted-strict-thornode-1`) | A full node that is no validator, started by THORNode's own state sync or from a published snapshot (`install.sh snapshot`), RPC and API on `127.0.0.1` only |
 | Caddy | Docker, host network | TLS for your domain (certificates automatic), the one public route `/private-api/hops/v1/`, no logs |
-| The node | systemd `redacted-hops.service` + `.socket` | The Strict node, serving only on `/run/redacted-node/api.sock`; its keys as service credentials |
+| The node | systemd `redacted-hops.service` + `.socket` | The Redacted node, serving only on `/run/redacted-node/api.sock`; its keys as service credentials |
 | Disk guard | systemd `redacted-hops-diskguard.timer` | Every 5 minutes: alerts, degrades, stops THORNode cleanly before the disk fills |
 | Rolling resync | systemd `redacted-hops-resync.timer` | Nightly check; every `BOX_RESYNC_DAYS` (14) a new state sync beside the running THORNode, then the switch: the transaction index starts small again, the own-funds index continues (see "Disk and pruning"); with `BOX_RESYNC_DAYS=0` the nightly run only removes a second THORNode a resync left over |
 
@@ -53,9 +53,9 @@ tar -xzf redacted-node-<short-commit>.tar.gz
 ```
 
 Make sure the commit `RELEASE.json` names is the reviewed one you were given. The unpacked directory has no `.git`:
-`packaging/SOURCE_COMMIT` names the same commit, which the node's release records (its check prints `Strict node release
+`packaging/SOURCE_COMMIT` names the same commit, which the node's release records (its check prints `Redacted node release
 <commit> verified`). `RELEASE.json`'s
-`proxyBuildChecksum` is the older relayer's pin; the Strict node learns the launch proxy's builds from `hops.env` ("The launch
+`proxyBuildChecksum` is the older relayer's pin; the Redacted node learns the launch proxy's builds from `hops.env` ("The launch
 values" below).
 
 From the unpacked directory:
@@ -64,7 +64,7 @@ From the unpacked directory:
 sudo ./packaging/strict-box/install.sh
 ```
 
-It asks for your domain, your operator address (the account that registers the node and holds its bond) and the Strict proxy's
+It asks for your domain, your operator address (the account that registers the node and holds its bond) and the proxy's
 address (published with the launch values). Before launch leave the proxy's address empty: it stays a placeholder in
 `hops.env`, which the node refuses at start until it is filled ("The launch values" below). Ozone's snapshot key is not asked:
 the installer writes the pinned one (`BOX_OZONE_SNAPSHOT_KEY` overrides it). In a script, give the answers as variables after
@@ -768,7 +768,7 @@ Destroy the offline operator key and its backups only after the claim landed.
 - Tested here (`packaging/strict-box.test.cjs`, `packaging/hops-release.test.cjs`, `npm test`): every script's logic against
   stand-ins, the release, the units' content, the settings against the node's own parser. On a local chain: THORNode 3.20.3's
   pruning with the box's flags (`test/pruning-localnet.sh`), and the node as the box runs it, on a socket handed over as
-  systemd does, against a deployed Strict proxy (`test/node-localnet.sh`).
+  systemd does, against a deployed proxy (`test/node-localnet.sh`).
 - Run on a real server: the box has run on the server of the network's first node since 25.10.2026 (Ubuntu, Docker, systemd):
   its own THORNode (`BOX_THORNODE=box`) from a mainnet state sync with the box's pruning and window of blocks (on 3.22.0 since
   11.12.2026), and since November the node itself, active on mainnet, on its socket with systemd's credentials, with the Linux

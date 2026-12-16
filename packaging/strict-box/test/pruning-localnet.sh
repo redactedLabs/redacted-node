@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What THORNode prunes with the Strict box's flags, on a scratch local chain (a developer's Mac with localnet-hops checked out):
+# What THORNode prunes with the box's flags, on a scratch local chain (a developer's Mac with localnet-hops checked out):
 # the same THORNode 3.20.3 build as the localnet, started the way thornode-start.sh starts it (custom state pruning,
 # min-retain-blocks, THORNODE_INDEX_EVENTS = the box's minimal list), with the numbers scaled to a fast chain (state of 100
 # heights, 300 blocks) and the chain's evidence age lowered below them (CometBFT keeps max(min-retain-blocks,

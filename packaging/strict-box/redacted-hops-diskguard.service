@@ -1,5 +1,5 @@
 [Unit]
-Description=Redacted Strict box: disk guard (alerts, degrades, stops THORNode cleanly before the disk fills)
+Description=Redacted node box: disk guard (alerts, degrades, stops THORNode cleanly before the disk fills)
 After=docker.service
 Wants=docker.service
 

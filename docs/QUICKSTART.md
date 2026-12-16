@@ -1,6 +1,6 @@
-# Run a Redacted Strict node
+# Run a Redacted node
 
-This page takes you from the downloaded package to a running Strict node. The [operator guide](OPERATOR-GUIDE-STRICT.md), which is `docs/OPERATOR-GUIDE-STRICT.md` in the package, explains every step in full. Each command below is copied from it.
+This page takes you from the downloaded package to a running Redacted node. The [operator guide](OPERATOR-GUIDE-STRICT.md), which is `docs/OPERATOR-GUIDE-STRICT.md` in the package, explains every step in full. Each command below is copied from it.
 
 ## What you need
 

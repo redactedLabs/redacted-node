@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# THORNode of the Strict box, inside THORChain's own image: what the image's /scripts/fullnode.sh does (a full node that is
-# no validator), with the history the Strict node needs and no more (docs/OPERATOR-GUIDE-STRICT.md, "Disk and pruning"):
+# THORNode of the box, inside THORChain's own image: what the image's /scripts/fullnode.sh does (a full node that is
+# no validator), with the history the Redacted node needs and no more (docs/OPERATOR-GUIDE-STRICT.md, "Disk and pruning"):
 #
 #   --pruning=custom --pruning-keep-recent=$BOX_STATE_KEEP_RECENT --pruning-interval=10
 #       application state of the last BOX_STATE_KEEP_RECENT heights (default 14,400 = one day): the node's feeds read at a

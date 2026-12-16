@@ -28,7 +28,7 @@ import { STRICT_DIALECT, useProxyDialect } from '../v2/screening/proxyDialect'
 import { readPolicyOverlay, shippedOwnFundsContractPolicy, shippedSelfOnlyContracts, verifyOwnFundsContractPolicyPin } from '../v2/screening/userPriced'
 
 /**
- * `npm run hops-cli -- <command>`: the operator's tool for the Strict node's SLH-DSA keys and registry messages
+ * `npm run hops-cli -- <command>`: the operator's tool for the Redacted node's SLH-DSA keys and registry messages
  * (spec §6.6.8, §8.1). Keys come from fresh OS randomness (3n bytes, never derived); a key file is written once, owner-only.
  * The cold operator key (SLH-DSA-SHA2-192s) belongs on an offline machine: `register` and `mimir-vote` print the message
  * to submit, signed there. Nothing here talks to a network but `link`, which runs on the node's box and talks to its THORNode, and the two
@@ -281,7 +281,7 @@ const runLink = async (options: Record<string, string>, out: (line: string) => v
 
 /** The address and proxy of a command that reads the payout, or names an operator in one; both on the proxy's network when a proxy is given. */
 const operatorOf = (options: Record<string, string>): { operator: string | undefined; prefix: string } => {
-  if (options.proxy !== undefined && !isAccountAddress(options.proxy, options.proxy.split('1')[0])) throw new Error('--proxy must be the Strict proxy\'s address')
+  if (options.proxy !== undefined && !isAccountAddress(options.proxy, options.proxy.split('1')[0])) throw new Error('--proxy must be the proxy\'s address')
   const prefix = options.proxy !== undefined ? options.proxy.split('1')[0] : prefixOf(options)
   if (options.operator !== undefined && !isAccountAddress(options.operator, prefix)) throw new Error('--operator must be the operator\'s address')
   return { operator: options.operator, prefix }
@@ -558,7 +558,7 @@ export const run = (argv: string[], out: (line: string) => void = line => proces
       const policy = shippedOwnFundsContractPolicy(config.prefix)
       const selfOnly = config.ownFundsPolicyOverlay ? shippedSelfOnlyContracts(config.prefix).tightened(readPolicyOverlay(config.ownFundsPolicyOverlay, { prefix: config.prefix })) : policy.selfOnly
       const account = options.account
-      // FU-N3: the Strict proxy's names (proxyDialect.ts), as the node process selects them at start (service.ts). This is a process of its own,
+      // FU-N3: the proxy's names (proxyDialect.ts), as the node process selects them at start (service.ts). This is a process of its own,
       // whose default is the K contract's: read so, a Strict account's consented funding (`wasm-hops_spend` `fund`) was foreign in the checkpoint.
       useProxyDialect(STRICT_DIALECT)
       return reindexAccount({ account, archives, ownArchive: options['own-archive'] === 'true', stateDir: config.stateDir, chainId: config.chainId, proxy: config.proxy, prefix: config.prefix,

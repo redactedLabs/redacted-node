@@ -1,4 +1,4 @@
-# TLS and the only way in to the Strict node of this box: /private-api/hops/v1/ to the node's Unix socket (hops.caddy, which
+# TLS and the only way in to the Redacted node of this box: /private-api/hops/v1/ to the node's Unix socket (hops.caddy, which
 # packaging/nginx-hops-api.conf mirrors for a host with nginx). Privacy rule N1 (spec §8.4): no access log exists (none is
 # configured), and the proxy's own error lines, which would carry a client's address and a path, are left out.
 #

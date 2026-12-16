@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Strict box's THORNode from a published snapshot (`install.sh snapshot` runs it as the unit redacted-hops-snapshot, as root).
+# The box's THORNode from a published snapshot (`install.sh snapshot` runs it as the unit redacted-hops-snapshot, as root).
 # A first state sync needs a peer that offers a recent state-sync snapshot. THORNode's own list names one
 # (thor-statesync-1.liquify.com:17146); while it offers none, a first sync waits (`Discovering snapshots`, height 0). This starts
 # THORNode from an archive of a synced THORNode's data instead:

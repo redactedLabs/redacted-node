@@ -1,5 +1,5 @@
 [Unit]
-Description=Redacted Strict box: rolling resync of THORNode (a new state sync beside the running one, keeping the own-funds index)
+Description=Redacted node box: rolling resync of THORNode (a new state sync beside the running one, keeping the own-funds index)
 After=docker.service
 Wants=docker.service
 

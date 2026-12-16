@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Strict box's disk guard (redacted-hops-diskguard.timer runs it every 5 minutes, as root). THORNode's transaction index grows
+# The box's disk guard (redacted-hops-diskguard.timer runs it every 5 minutes, as root). THORNode's transaction index grows
 # every day (about 0.65 GB a day, measured on mainnet; CometBFT 0.38 never prunes it; the rolling resync starts it small again every
 # BOX_RESYNC_DAYS), its blocks are a window (7.4 GB) by default or every block (0.82 GB a day more) with BOX_HISTORY=since-start,
 # and LevelDB that meets a full disk can be left damaged. The guard sees it coming and degrades step by step:

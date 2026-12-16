@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# The Strict node release's installer (hops-release.cjs stages it): the Node.js runtime that install-linux.sh pins (its
+# The Redacted node release's installer (hops-release.cjs stages it): the Node.js runtime that install-linux.sh pins (its
 # version, its npm and the SHA-256 of its linux-x64 archive are read from that file, which the release carries, so that the
-# K and the Strict node never pin two runtimes), the dependencies from the lock file, then the release's own checks: the
+# K and the Redacted node never pin two runtimes), the dependencies from the lock file, then the release's own checks: the
 # manifest, the modules load and SLH-DSA signs and verifies (hops-verify-runtime.cjs), and the type check of the source.
 release_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 pinned() { sed -n -E "s/^$1=($2)\$/\\1/p" "${release_dir}/install-linux.sh"; }

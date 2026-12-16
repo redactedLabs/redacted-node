@@ -1,10 +1,10 @@
 # Redacted relayer node: operator guide
 
 This guide is the older K network's relayer (legacy, `REDACTED_NODE_MODE=k`). It
-is not the guide for a Strict node: a Strict node operator follows
+is not the guide for the Redacted node: its operator follows
 `OPERATOR-GUIDE-STRICT.md` and its short path `QUICKSTART.md`, and needs nothing
 below. Its proxy pin `75f4397f…446f` (`packaging/runtime.json`,
-`K_NETWORK_REVIEWED_BUILD`) is the K network's alone; the Strict node and its box
+`K_NETWORK_REVIEWED_BUILD`) is the K network's alone; the Redacted node and its box
 do not use it (`OPERATOR-GUIDE-STRICT.md`, `hops-node.md`). The own-funds rules
 below are the same code in both.
 
@@ -14,7 +14,7 @@ users' private actions from its own signer accounts, attests deposits after
 screening the depositor, screens every address an action involves, and sends
 heartbeats. Anyone who posts the bond (while admission is invite-only: anyone
 the DAO invited) and runs this package unmodified may run one. (The
-`QUICKSTART.md` in `docs/` and next to the downloadable package is the Strict
+`QUICKSTART.md` in `docs/` and next to the downloadable package is the Redacted
 node's short path, not this guide's.)
 
 While more nodes are registered than the contract has slots, the active set rotates and a node may wait on standby, sending heartbeats
@@ -113,7 +113,7 @@ producers over a Unix socket yet.
    `redacted-node-<short-commit>.tar.gz`, a `SHA256SUMS` file for the tarball,
    `RELEASE.json` (the commit and its date, the tarball's SHA-256, the Node.js
    version the installer pins and the proxy build checksum this relayer pins) and
-   `QUICKSTART.md`, the Strict node's short path. Check the tarball against
+   `QUICKSTART.md`, the Redacted node's short path. Check the tarball against
    `SHA256SUMS` and unpack it, then run the command above from the unpacked
    directory:
 
@@ -1526,7 +1526,7 @@ without Midgard. Before it relays a shield of a Spending account, such a node:
   unavailable. Once THORNode no longer lists a swap, its coin is free at once. Only the
   coins a running swap may take are held; every other coin is attested as at any other
   time.
-  After a fresh state sync (the rolling resync of the Strict box) the tracing RPC holds
+  After a fresh state sync (the rolling resync of the box) the tracing RPC holds
   no transaction below its first block, while the own-funds index continues the
   account's history from its checkpoint. The call window then counts as read only from
   that first block: a streaming swap that entered the queue below it is looked up like

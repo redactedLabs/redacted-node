@@ -3,7 +3,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// docs/QUICKSTART.md is the one-page path through docs/OPERATOR-GUIDE-STRICT.md, the Strict node's guide. It has no command of
+// docs/QUICKSTART.md is the one-page path through docs/OPERATOR-GUIDE-STRICT.md, the Redacted node's guide. It has no command of
 // its own (each one is the guide's, word for word), it reads in the product's calm voice, and it takes the steps in the order an
 // operator takes them. The older relayer's guide (docs/node-operator.md) is not its source.
 const repository = path.resolve(__dirname, '..');
@@ -34,7 +34,7 @@ test('every command in the quickstart is the Strict guide\'s, word for word', ()
   }
 });
 
-test('the quickstart is the Strict node\'s: nothing of the older relayer', () => {
+test('the quickstart is the Redacted node\'s: nothing of the older relayer', () => {
   for (const old of ['runtime.json', 'Midgard', 'redacted-node keygen', 'redacted-node register', 'redacted-node@', 'release.cjs', 'install-linux.sh', 'node-operator.md']) {
     assert(!quickstart.includes(old), `the quickstart names ${old}`);
   }
@@ -42,7 +42,7 @@ test('the quickstart is the Strict node\'s: nothing of the older relayer', () =>
 
 test('the quickstart covers requirements, the checksum, the box, keys, the launch values, registering, the payout, the start and a newer package, in that order', () => {
   assert.deepEqual([...prose.matchAll(/^#{1,6} (.+)$/gm)].map((match) => match[1]), [
-    'Run a Redacted Strict node',
+    'Run a Redacted node',
     'What you need', 'Check the download', 'Install the box', 'Create the keys', 'Fill in the launch values', 'Register the node',
     'Set your payout', 'Start the node', 'A newer package',
   ]);

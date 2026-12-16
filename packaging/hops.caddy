@@ -1,5 +1,5 @@
-# HOPS Strict node: what packaging/nginx-hops-api.conf does, for the box's Caddy (copied next to the box's Caddyfile and
-# imported with `import hops.caddy` inside its site block, for a box that runs the Strict node). One transaction or one second proof per request body; the Caddyfile's global
+# Redacted node: what packaging/nginx-hops-api.conf does, for the box's Caddy (copied next to the box's Caddyfile and
+# imported with `import hops.caddy` inside its site block, for a box that runs the Redacted node). One transaction or one second proof per request body; the Caddyfile's global
 # `log { exclude http.log.error }` keeps the proxy's error lines out, and no access log is configured (privacy rule N1).
 handle_path /private-api/hops/v1/* {
 	rewrite * /hops/v1{path}

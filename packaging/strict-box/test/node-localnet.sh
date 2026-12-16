@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Strict node as the box runs it, against a local chain and a deployed Strict proxy, read-only (the node is never
+# The Redacted node as the box runs it, against a local chain and a deployed proxy, read-only (the node is never
 # registered, its relayer account is a fresh unfunded key and its cranks are off: it sends nothing):
 #
 #   - its settings rendered by install.sh's own render_hops_env from hops.env.template (the RPC moved to the local chain,
@@ -21,7 +21,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repository="$(cd "${here}/../../.." && pwd)"
-proxy="${HOPS_TEST_PROXY:?set HOPS_TEST_PROXY to a deployed Strict proxy on the local chain}"
+proxy="${HOPS_TEST_PROXY:?set HOPS_TEST_PROXY to a deployed proxy on the local chain}"
 rpc="${HOPS_TEST_RPC:-http://127.0.0.1:42657}"
 chain_id="${HOPS_TEST_CHAIN_ID:-thorchain-localnet-1}"
 node="${HOPS_TEST_NODE:-/usr/local/bin/node}"

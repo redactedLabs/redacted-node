@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Redacted Strict node in a box: one command on a fresh Ubuntu server for a Strict node with its own THORNode.
+# Redacted node in a box: one command on a fresh Ubuntu server for a Redacted node with its own THORNode.
 #
 #   sudo ./packaging/strict-box/install.sh                 check this server, ask a few questions, set everything up, start THORNode
 #                                                          (state sync) and Caddy, stage the node (safe to run again)
@@ -663,7 +663,7 @@ cmd_install() {
 
   ask BOX_DOMAIN "the domain of the node, a name that points at this server" valid_domain
   ask BOX_OPERATOR "your operator address (thor1..., the account that registers the node and holds its bond)" valid_account optional
-  ask BOX_PROXY "the Strict proxy's address from the deployment record" valid_contract optional
+  ask BOX_PROXY "the proxy's address from the deployment record" valid_contract optional
   # Any origin by default: the node's routes are public and carry no cookies or credentials. An operator may restrict them to a list of https origins.
   BOX_APP_ORIGINS="${BOX_APP_ORIGINS:-*}"
   valid_origins "${BOX_APP_ORIGINS}" || die "BOX_APP_ORIGINS must be * (any origin, the default) or a comma-separated list of https origins"
@@ -1094,7 +1094,7 @@ cmd_resync() {
     # POST-REVIEW2-FIX node (review 2, install.sh:1041): as a unit of its own (systemd-run), as the timer's service runs it: hours, and
     # no child of this terminal. POST-REVIEW3-FIX node (install.sh:1048): after Docker and wanting it, as that service. Before, it ran here in the foreground (exec): a closed SSH session's HUP ended it mid-sync, its second
     # THORNode kept running (its container restarts by itself) and filling the disk, and with BOX_RESYNC_DAYS=0 no run removed it.
-    systemd-run --unit="${RESYNC_NOW_UNIT}" --description='Redacted Strict box: rolling resync now (install.sh resync --rolling)' --collect \
+    systemd-run --unit="${RESYNC_NOW_UNIT}" --description='Redacted node box: rolling resync now (install.sh resync --rolling)' --collect \
       --property=After=docker.service --property=Wants=docker.service \
       --property=TimeoutStartSec=72h --property=TimeoutStopSec=15min --property=KillMode=mixed --property=UMask=0022 \
       --setenv=BOX_HOME="${BOX_HOME}" "${BOX_HOME}/rolling-resync.sh" --now \
@@ -1127,7 +1127,7 @@ cmd_snapshot() {
     *) die "unknown option $1 (--check)" ;;
   esac
   confirm "Replace THORNode's data in ${data}/thornode with the newest published snapshot? THORNode stops for the unpacking (minutes) and then follows the chain from the snapshot's block; its history is the snapshot's blocks. The own-funds index continues every Spending account whose checkpoint is inside them. Go on?"
-  systemd-run --unit="${SNAPSHOT_UNIT}" --description='Redacted Strict box: THORNode from a published snapshot (install.sh snapshot)' --collect \
+  systemd-run --unit="${SNAPSHOT_UNIT}" --description='Redacted node box: THORNode from a published snapshot (install.sh snapshot)' --collect \
     --property=After=docker.service --property=Wants=docker.service \
     --property=TimeoutStartSec=24h --property=TimeoutStopSec=30min --property=KillMode=mixed --property=UMask=0022 \
     --setenv=BOX_HOME="${BOX_HOME}" "${BOX_HOME}/snapshot.sh" \

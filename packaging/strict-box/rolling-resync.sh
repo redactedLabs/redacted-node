@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Strict box's rolling resync (redacted-hops-resync.timer runs it daily, as root; `install.sh resync --rolling` runs it now).
+# The box's rolling resync (redacted-hops-resync.timer runs it daily, as root; `install.sh resync --rolling` runs it now).
 # CometBFT 0.38 never prunes its transaction index, so THORNode's data grows by up to 0.65 GB a day whatever BOX_HISTORY says
 # (docs/OPERATOR-GUIDE-STRICT.md, "Disk and pruning"). A new state sync starts the index small again, but a plain resync
 # (`install.sh resync`) wipes the blocks the own-funds index continues from: every Spending account's checkpoint would be older than
