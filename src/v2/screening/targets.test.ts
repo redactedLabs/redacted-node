@@ -278,7 +278,7 @@ test('every address format inside a message is found; what cannot be read is ref
     hash: 'A'.repeat(64), secured: 'eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', side: 'base', words: 'provide_liquidity_with_slippage',
     tron: 'tron-usdt-tr7nhqjekqxgtci8q8zy4pl8otszgjlj6t', tif: 'GoodTilCancelled', cid: 'QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG',
     pair: 'a:1', asset: 'ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48',
-  }), [['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', 'ETH'], ['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', 'ETH']])
+  }), [['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', 'ETH']], 'only the asset string: the denomination names the coin')
   // An address of an unknown chain is kept (the screener refuses its chain).
   const unknownVersion = '8FBBovnZAiFPSFC5hqqHg33XRTHn6oJYVQ' // Base58Check, version 0x12
   assert.deepEqual(found({ other: unknownVersion }), [[unknownVersion, 'BASE58']])
@@ -294,6 +294,29 @@ test('every address format inside a message is found; what cannot be read is ref
   ]) {
     assert.throws(() => relayScreeningNeeds([call(bad)], { reviewedAffiliates: reviewed }), unscreenable, JSON.stringify(bad))
   }
+})
+
+test('a token\'s contract inside its denomination is no destination, for any token; the same contract anywhere else still is', () => {
+  const usdt = '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  const other = '0x1111111111111111111111111111111111111111'
+  const call = (msg: unknown) => ({ call_subwallet: { subwallet: thor(9, 32), calls: [{ wasm_execute: { contract_addr: thor(3, 32), msg: b64(msg), funds: [] } }], relayer_fee: null } })
+  const found = (msg: unknown) => relayScreeningNeeds([call(msg)], { reviewedAffiliates: reviewed }).targets.slice(1).map(target => target.address)
+  // Listed nowhere: a token of each EVM chain, one that is new too, and the products' tokens over it.
+  for (const denom of [`eth-usdt-${usdt}`, `avax-usdc-${other}`, `bsc-btcb-${other}`, `base-new.coin-${other}`, `pol-usdc-${other}`]) {
+    for (const name of [denom, `x/ghost-vault/${denom}`, `x/bow-xyk-${denom}-rune`, `x/bow-xyk-${denom}-eth-usdt-${usdt}`]) assert.deepEqual(found({ borrow: { denom: name } }), [], name)
+  }
+  assert.deepEqual(found({ pair: [`eth-usdt-${usdt}`, 'btc-btc'], [`eth-usdt-${usdt}`]: '1', nested: b64({ denom: `eth-usdt-${usdt}` }) }), [])
+  // The contract without its denomination, in every form a payee is read in.
+  for (const paid of [usdt, `0x${usdt.slice(2).toUpperCase()}`, `to:${usdt}`, `usdt-${usdt}`, `x/${usdt}`, `pay eth-usdt-${usdt}`, `eth-usdt-${usdt}?`, `eth-usdt-${usdt},`]) {
+    assert.deepEqual(found({ recipient: paid }), [usdt], paid)
+  }
+  assert.deepEqual(found({ memo: `=:ETH.USDT:${usdt}:1/1/0` }), [usdt])
+  // An address beside the coin's name in one string stays a destination.
+  assert.deepEqual(found({ denom: `x/pay-eth-usdt-${usdt}-${other}` }), [other])
+  assert.deepEqual(found({ denom: `x/${other}/eth-usdt-${usdt}` }), [other])
+  assert.deepEqual(found({ denom: `eth-usdt-${usdt}/${thor(6)}` }), [thor(6)])
+  // A chain without such addresses, a longer chain name and a name of more parts are no token's denomination.
+  for (const name of [`btc-usdt-${usdt}`, `xeth-usdt-${usdt}`, `eth-pay-to-${usdt}`]) assert.deepEqual(found({ denom: name }), [usdt], name)
 })
 
 test('native deposits, shielding and actions without addresses', () => {

@@ -76,6 +76,22 @@ const homeAddress = (value: unknown, prefix: string): string | undefined => {
   return classified && classified.address.startsWith(`${prefix}1`) ? classified.address : undefined
 }
 
+/**
+ * A token's secured denomination (`eth-usdt-0xdac17f…`): a chain, a symbol and the token's contract. The contract says what the coin is,
+ * never who is paid. Tether froze its own USDT contract, so the risk list names it, and a call that only named the coin (a swap routed over
+ * USDT, a loan in it) was refused as if it paid that contract. There is no list of coins: a new token of these chains (the ones whose
+ * addresses have this form, `isChainAddress`) needs no new release.
+ */
+const TOKEN_DENOM = /(?<=^|[/-])(?:eth|bsc|avax|base|pol)-[a-z0-9._]{1,64}-0x[0-9a-f]{40}(?=$|[/-])/g
+
+/**
+ * A denomination without the tokens it names: the coin itself, or a product's token over it (`x/ghost-vault/eth-usdc-0x…`). What is
+ * left of the name is searched for addresses as before. Text that is no denomination as a whole is returned as it is, so the same
+ * contract given as an address, in a memo or in a sentence is still screened.
+ */
+const withoutTokenContracts = (value: string): string =>
+  value.length <= 128 && /^[a-z][a-z0-9/:._-]*$/.test(value) ? value.replace(TOKEN_DENOM, '') : value
+
 /** Canonical base64 that decodes to a JSON object or array, else undefined. */
 const nestedJson = (value: string): unknown => {
   if (value.length < 4 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return undefined
@@ -153,7 +169,8 @@ export const createMessageWalker = (options: { reviewedAffiliates: ReadonlySet<s
    * A string inside a contract message. Whatever could name a destination is
    * found and screened, or the message is refused: an address in any format
    * `classifyAddress` reads, a memo, JSON (as text or base64), base64 text,
-   * and every alphanumeric token of anything else (lists, URLs, denoms).
+   * and every alphanumeric token of anything else (lists, URLs, denoms; a
+   * token's own contract inside its denomination is no destination).
    * Binary payloads and unrecognised address-like tokens are unscreenable.
    */
   const walkString = (value: string, depth: number) => {
@@ -178,7 +195,7 @@ export const createMessageWalker = (options: { reviewedAffiliates: ReadonlySet<s
     const payload = base64Payload(value)
     if (payload === 'binary') unscreenable()
     if (payload !== undefined) return walkString(payload, depth + 1)
-    for (const token of value.split(/[^A-Za-z0-9]+/)) {
+    for (const token of withoutTokenContracts(value).split(/[^A-Za-z0-9]+/)) {
       if (!token) continue
       const found = classifyAddress(token)
       if (found) addClassified(found, token)

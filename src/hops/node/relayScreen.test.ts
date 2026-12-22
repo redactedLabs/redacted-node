@@ -276,6 +276,28 @@ test('errata E-98: a synth\'s swap destination is screened; a secure- exit of a 
   assert.deepEqual(purposes(targetsOf([deposit(`secure-:${btc}`, { ...synth, secured: true, synth: false }, 'btc-btc')])), [`secured_exit_l1:BTC:${btc}`])
 })
 
+test('a swap routed over USDT is relayed though the risk list names USDT\'s own contract; a payment to that contract stays refused', async () => {
+  const usdt = '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  const router = address(60, 32)
+  const pools = [61, 62, 63, 64, 65].map(seed => address(seed, 32))
+  const flagging = countingScreener({ inSnapshot: [usdt] })
+  const screen = createRelayScreen({ prefix, screener: flagging.screener })
+  const relay = (msg: unknown) => screen([parseExecuteMsg(callOf([{ wasm_execute: { contract_addr: router, msg: Buffer.from(JSON.stringify(msg)).toString('base64'),
+    funds: [{ denom: 'sol-sol', amount: '93029' }] } }]))])
+  // The route of SOL to bRUNE as the router's API gives it (mainnet, 2026-12-22).
+  const swap = { swap: {
+    stages: [
+      { address: pools[0], denom: 'rune' }, { address: pools[1], denom: 'eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' }, { address: pools[2], denom: 'eth-eth' },
+      { address: pools[3], denom: `eth-usdt-${usdt}` }, { address: pools[4], denom: 'sol-sol' },
+    ],
+    min_return: { denom: 'x/brune', amount: '11804431' }, affiliate_code: 'rujira',
+  } }
+  await relay(swap)
+  const flagged = (error: unknown) => error instanceof RelayRefusal && error.answer.body.code === 'RECIPIENT_REFUSED' && error.answer.body.kind === 'flagged'
+  await assert.rejects(relay({ swap: { ...swap.swap, recipient: usdt } }), flagged)
+  await assert.rejects(relay({ swap: { ...swap.swap, memo: `=:ETH.USDT:${usdt}:1/1/0` } }), flagged)
+})
+
 test('the operator\'s extra list: CHAIN:address strings, bounded, nothing else', () => {
   assert.deepEqual([...parseExtraList(JSON.stringify(['THOR:thor1abc', 'BTC:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq']))], ['THOR:thor1abc', 'BTC:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'])
   for (const text of ['{', '{}', '["thor1abc"]', '[1]', '["thor:x"]']) assert.throws(() => parseExtraList(text), /HOPS_RELAY_SCREEN_EXTRA_LIST/, text)

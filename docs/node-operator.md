@@ -839,7 +839,8 @@ check of a direct deposit"); the `withdraw` recipient; the sub-wallet before
 `bank_send.to_address`, every `wasm_execute.contract_addr`, every address inside
 its message in any format (bech32, EVM hex, Sui, segwit, cashaddr, Base58Check,
 XRP, SS58, Monero, Solana), searched through nested JSON (as text or base64),
-base64 text, lists, URLs and map keys (binary payloads, unreadable JSON,
+base64 text, lists, URLs and map keys (a token's own
+contract inside its denomination only names the coin; binary payloads, unreadable JSON,
 address-like strings no format explains, and THORNode memos other than the
 forms below, such as `x:` and `r:`, are refused), and every
 destination of a `thorchain_deposit` memo in each form K accepts: swaps with
